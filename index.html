@@ -106,9 +106,7 @@
           <div id="day-summary"></div>
           <div class="heat-scroll" id="heatmap"></div>
           <div class="heat-legend" id="heat-legend"></div>
-          <div class="heat-detail" id="heat-detail" aria-live="polite">
-            <p class="heat-placeholder">Hover or tap an hour to see which raiders are available.</p>
-          </div>
+          <p class="heat-cue">Click any slot to see who's free.</p>
         </article>
       </section>
 
@@ -174,6 +172,20 @@
       <p>Weeknights use each raider’s Mon–Fri window. Weekends use Sat–Sun. An hour counts when they marked Yes and that window overlaps it in the time zone you pick. 12 AM is the midnight hour after that night.</p>
     </div>
   </footer>
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="heat-drawer" id="heat-drawer" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="drawer-title" inert>
+    <header class="drawer-head">
+      <span class="drawer-grab" aria-hidden="true"></span>
+      <div class="drawer-title-row">
+        <h3 id="drawer-title"></h3>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close">×</button>
+      </div>
+      <p class="drawer-count" id="drawer-count"></p>
+      <div class="drawer-pills" id="drawer-pills"></div>
+    </header>
+    <div class="drawer-body" id="drawer-body" tabindex="0" aria-label="Raiders available this hour"></div>
+  </aside>
+  <div class="heat-tip" id="heat-tip" role="tooltip" hidden></div>
   <noscript>
     <p class="noscript">This roster reads the guild Google Sheet in your browser and needs JavaScript enabled.</p>
   </noscript>

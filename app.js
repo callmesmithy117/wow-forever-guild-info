@@ -306,18 +306,22 @@ function viewerTimeZone() {
   return ZONE_IDS[state.tz];
 }
 
+function zoneShortName() {
+  if (state.tz !== "Local") return state.tz;
+  const zone = viewerTimeZone();
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
+      .formatToParts(new Date())
+      .find((part) => part.type === "timeZoneName")?.value || "Local";
+  } catch (err) {
+    return "Local";
+  }
+}
+
 function zoneCaption() {
   if (state.tz === "Local") {
-    const zone = viewerTimeZone();
-    let short = "";
-    try {
-      short = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
-        .formatToParts(new Date())
-        .find((part) => part.type === "timeZoneName")?.value || "";
-    } catch (err) {
-      short = "";
-    }
-    return short ? `Local (${short})` : "Local";
+    const short = zoneShortName();
+    return short && short !== "Local" ? `Local (${short})` : "Local";
   }
   return ZONE_CAPTION[state.tz] || state.tz;
 }
@@ -493,13 +497,6 @@ function hourHeading(hour) {
   if (hour === 24) return "12 AM";
   const shown = hour % 12 || 12;
   return `${shown} ${hour >= 12 ? "PM" : "AM"}`;
-}
-
-function hourRangeLabel(hour, caption) {
-  if (hour === 24) return `12:00–1:00 AM ${caption}`;
-  const start = formatHour(hour);
-  const end = formatHour(hour + 1);
-  return `${start}–${end} ${caption}`;
 }
 
 function formatHour(hour) {
@@ -749,44 +746,116 @@ function renderAvailability() {
   }).join("")).join("");
   document.getElementById("heatmap").innerHTML = `<div class="heat" role="grid" aria-label="Hourly Yes overlap, Monday through Sunday, 5 PM to 12 AM">${header}${body}</div>`;
   document.getElementById("heat-legend").innerHTML = `<span>0</span><span class="heat-legend-bar"></span><span>${max}</span>`;
-  if (state.preview) fillHeatDetail(state.preview.day, state.preview.hour);
-  else {
-    document.getElementById("heat-detail").innerHTML = `<p class="heat-placeholder">Hover or tap an hour to see which raiders are available.</p>`;
-  }
+  if (state.preview) fillDrawer(state.preview.day, state.preview.hour);
 }
 
 function heatButton(cellInfo, max, caption) {
   const tone = heatFill(cellInfo.people.yes.length, max);
-  const names = cellInfo.people.yes.map((raider) => raider.name).join(", ");
-  const label = `${DAY_FULL[cellInfo.index]} ${hourRangeLabel(cellInfo.hour, caption)}, ${cellInfo.people.yes.length} Yes${names ? `: ${names}` : ""}`;
-  const shown = cellInfo.people.yes.length ? String(cellInfo.people.yes.length) : "";
+  const count = cellInfo.people.yes.length;
+  const label = `${DAY_FULL[cellInfo.index]} ${formatHour(cellInfo.hour)} ${caption}, ${count} available. Click to view.`;
+  const shown = count ? String(count) : "";
   const active = state.preview && state.preview.day === cellInfo.day && state.preview.hour === String(cellInfo.hour) ? " is-active" : "";
-  return `<button type="button" class="heat-cell${active}" role="gridcell" data-heat="${cellInfo.day}-${cellInfo.hour}" data-day="${cellInfo.day}" data-hour="${cellInfo.hour}" data-count="${cellInfo.people.yes.length}" style="--fill:${tone.fill};--ink-cell:${tone.ink}" aria-label="${esc(label)}">${shown}</button>`;
+  return `<button type="button" class="heat-cell${active}" role="gridcell" data-heat="${cellInfo.day}-${cellInfo.hour}" data-day="${cellInfo.day}" data-hour="${cellInfo.hour}" data-count="${count}" style="--fill:${tone.fill};--ink-cell:${tone.ink}" aria-label="${esc(label)}">${shown}</button>`;
 }
 
-function fillHeatDetail(day, hour) {
+const DRAWER_ROLES = [
+  ["Tank", "Tanks"],
+  ["Healer", "Healers"],
+  ["Melee DPS", "Melee DPS"],
+  ["Ranged DPS", "Ranged DPS"],
+];
+
+function slotWindowLabel(raider, dayIndex, dates, timeZone) {
+  const window = dayWindow(raider, dayIndex, dates);
+  if (!window) return "—";
+  return `${formatClock(window.startUtc, timeZone)} – ${formatClock(window.endUtc, timeZone)}`;
+}
+
+function fillDrawer(day, hour) {
   const index = DAY_KEYS.indexOf(day);
   const hourNum = Number(hour);
   if (index < 0 || !HEAT_HOURS.includes(hourNum)) return;
-  const { timeZone, dates, caption } = scheduleContext();
+  const slotChanged = !state.preview || state.preview.day !== day || state.preview.hour !== String(hourNum);
+  const { timeZone, dates } = scheduleContext();
   const people = peopleAt(state.raiders, index, hourNum, dates, timeZone);
   state.preview = { day, hour: String(hourNum) };
   for (const button of document.querySelectorAll(".heat-cell")) {
     button.classList.toggle("is-active", button.dataset.day === day && button.dataset.hour === String(hourNum));
   }
-  const yesItems = people.yes.map((raider) => `<li><span class="swatch" style="background:${classColor(raider.className)}"></span><span class="who" style="color:${classText(raider.className)}">${esc(raider.name)}</span><span class="heat-meta">${esc(raider.role)}${raider.spec ? ` · ${esc(raider.spec)}` : ""}</span></li>`).join("");
-  const maybeItems = people.maybe.map((raider) => `<li><span class="swatch" style="background:${classColor(raider.className)}"></span><span>${esc(raider.name)}</span><span class="heat-meta">${esc(raider.role)}</span></li>`).join("");
-  const yesLine = people.yes.length
-    ? `<ul class="heat-names">${yesItems}</ul>`
-    : `<p class="heat-meta">No one marked Yes for this hour.</p>`;
-  const maybeLine = people.maybe.length
-    ? `<p class="maybe-label">Maybe</p><ul class="heat-maybe-list">${maybeItems}</ul>`
-    : "";
-  document.getElementById("heat-detail").innerHTML = `
-    <p class="heat-kicker">${esc(DAY_FULL[index])} · ${esc(hourRangeLabel(hourNum, caption))}</p>
-    <p>${people.yes.length} Yes</p>
-    ${yesLine}
-    ${maybeLine}`;
+  const short = zoneShortName();
+  document.getElementById("drawer-title").textContent = `${DAY_FULL[index]} · ${formatHour(hourNum)} ${short}`;
+  const count = people.yes.length;
+  document.getElementById("drawer-count").textContent = `${count} available`;
+  document.getElementById("drawer-pills").innerHTML = DRAWER_ROLES.map(([role, label]) => {
+    const n = people.yes.filter((raider) => raider.role === role).length;
+    return `<span class="drawer-pill ${roleClass(role)}">${esc(label)} <b>${n}</b></span>`;
+  }).join("");
+
+  const known = new Set(ROLES);
+  const sections = DRAWER_ROLES.map(([role, label]) => ({
+    role,
+    label,
+    raiders: people.yes.filter((raider) => raider.role === role),
+  })).filter((section) => section.raiders.length);
+  const other = people.yes.filter((raider) => !known.has(raider.role));
+  if (other.length) sections.push({ role: "Other", label: "Other", raiders: other });
+
+  const body = document.getElementById("drawer-body");
+  body.innerHTML = sections.length
+    ? sections.map((section) => `
+        <section class="drawer-group" data-role-group="${esc(section.role)}">
+          <h4>${esc(section.label)}</h4>
+          <ul class="drawer-list">
+            ${section.raiders.map((raider) => {
+              const spec = raider.spec || "—";
+              const off = raider.offSpec ? ` · ${esc(raider.offSpec)}` : "";
+              return `<li class="drawer-raider" data-drawer-raider="${esc(raider.name)}" style="--class:${classColor(raider.className)}">
+                <div class="drawer-raider-main">
+                  <span class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</span>
+                  <span class="drawer-level">${raider.level ?? "—"}</span>
+                </div>
+                <p class="drawer-meta">${esc(discordLabel(raider.discord))} · ${esc(spec)}${off}</p>
+                <p class="drawer-window">${esc(slotWindowLabel(raider, index, dates, timeZone))}</p>
+              </li>`;
+            }).join("")}
+          </ul>
+        </section>`).join("")
+    : `<p class="drawer-empty">No one marked Yes for this hour.</p>`;
+  if (slotChanged) body.scrollTop = 0;
+}
+
+function setDrawerOpen(open) {
+  const drawer = document.getElementById("heat-drawer");
+  const backdrop = document.getElementById("drawer-backdrop");
+  drawer.classList.toggle("is-open", open);
+  backdrop.classList.toggle("is-open", open);
+  drawer.setAttribute("aria-hidden", open ? "false" : "true");
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+  drawer.setAttribute("aria-modal", open && mobile ? "true" : "false");
+  drawer.toggleAttribute("inert", !open);
+  document.body.classList.toggle("drawer-open", open);
+  if (!open) {
+    state.preview = null;
+    document.querySelectorAll(".heat-cell.is-active").forEach((cell) => cell.classList.remove("is-active"));
+  }
+}
+
+let drawerReturnFocus = null;
+
+function openDrawer(day, hour, trigger) {
+  const drawer = document.getElementById("heat-drawer");
+  const wasOpen = drawer.classList.contains("is-open");
+  if (trigger) drawerReturnFocus = trigger;
+  fillDrawer(day, hour);
+  setDrawerOpen(true);
+  if (!wasOpen) drawerReturnFocus = trigger || document.activeElement;
+}
+
+function closeDrawer() {
+  if (!document.getElementById("heat-drawer").classList.contains("is-open")) return;
+  const back = drawerReturnFocus;
+  setDrawerOpen(false);
+  if (back && document.contains(back)) back.focus();
 }
 
 function renderRoster() {
@@ -970,17 +1039,43 @@ function bind() {
     renderRoster();
   });
   const heatmap = document.getElementById("heatmap");
-  const openCell = (event, scroll) => {
+  const tip = document.getElementById("heat-tip");
+  const placeTip = (button) => {
+    const count = Number(button.dataset.count || 0);
+    tip.textContent = `${count} available · Click to view`;
+    tip.hidden = false;
+    const rect = button.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    let top = rect.top - tipRect.height - 8;
+    if (top < 8) top = rect.bottom + 8;
+    left = Math.max(8, Math.min(left, window.innerWidth - tipRect.width - 8));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  };
+  heatmap.addEventListener("mouseover", (event) => {
     const button = event.target.closest(".heat-cell");
     if (!button) return;
-    fillHeatDetail(button.dataset.day, button.dataset.hour);
-    if (scroll && window.matchMedia("(pointer: coarse)").matches) {
-      document.getElementById("heat-detail").scrollIntoView({ block: "nearest" });
-    }
-  };
-  heatmap.addEventListener("mouseover", (event) => openCell(event, false));
-  heatmap.addEventListener("focusin", (event) => openCell(event, false));
-  heatmap.addEventListener("click", (event) => openCell(event, true));
+    placeTip(button);
+  });
+  heatmap.addEventListener("mouseout", (event) => {
+    const next = event.relatedTarget && event.relatedTarget.closest
+      ? event.relatedTarget.closest(".heat-cell")
+      : null;
+    if (next && heatmap.contains(next)) return;
+    tip.hidden = true;
+  });
+  heatmap.addEventListener("click", (event) => {
+    const button = event.target.closest(".heat-cell");
+    if (!button) return;
+    tip.hidden = true;
+    openDrawer(button.dataset.day, button.dataset.hour, button);
+  });
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeDrawer();
+  });
 }
 
 bind();
