@@ -1,0 +1,198 @@
+.signup-main { padding-top: 1.25rem; padding-bottom: 3rem; }
+
+.signup-note {
+  color: var(--muted);
+  margin: 0 0 1rem;
+  max-width: 46rem;
+}
+
+.signup-form { display: grid; gap: 1.35rem; }
+
+.signup-section { display: grid; gap: 0.75rem; }
+
+.signup-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.signup-form legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.15rem;
+}
+
+.req, .opt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-left: 0.35rem;
+}
+
+.req { color: var(--gold); }
+.opt { color: var(--faint); }
+
+.hint { color: var(--faint); font-size: 0.9rem; margin: 0; }
+
+.field { display: grid; gap: 0.35rem; font-weight: 650; }
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  background: #10151e;
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.72rem 0.85rem;
+  font-weight: 500;
+}
+
+.field textarea { resize: vertical; min-height: 5.5rem; }
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea,
+.choice-grid.is-invalid,
+.choice-row.is-invalid,
+.day-grid.is-invalid {
+  outline: 1px solid rgba(224, 122, 122, 0.7);
+  border-radius: 12px;
+}
+
+.field-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.field-level { max-width: 12rem; }
+
+.choice-grid, .choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #10151e;
+  color: #d5dbe6;
+  padding: 0.45rem 0.75rem;
+  font-weight: 700;
+}
+
+.choice[aria-checked="true"] {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: var(--line-strong);
+  color: var(--gold-2);
+}
+
+.choice.is-suggested:not([aria-checked="true"]) {
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+.choice .swatch { width: 0.55rem; height: 0.55rem; }
+
+.day-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+.day-grid { display: grid; gap: 0.4rem; }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.day-row-name {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  color: var(--gold-2);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.seg button {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #10151e;
+  color: var(--muted);
+  padding: 0.48rem 0.2rem;
+  font-weight: 700;
+}
+
+.seg button[aria-checked="true"][data-value="Yes"] {
+  background: rgba(61, 214, 140, 0.16);
+  color: #8dffb8;
+  border-color: rgba(61, 214, 140, 0.45);
+}
+
+.seg button[aria-checked="true"][data-value="Maybe"] {
+  background: rgba(226, 179, 64, 0.16);
+  color: #f3d48a;
+  border-color: rgba(226, 179, 64, 0.45);
+}
+
+.seg button[aria-checked="true"][data-value="No"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: #c5cad6;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.time-pair {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.form-errors {
+  border: 1px solid rgba(224, 122, 122, 0.5);
+  background: rgba(224, 122, 122, 0.08);
+  color: #f0c9c9;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+
+.form-errors ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+.form-errors a { color: #ffd0d0; }
+
+.confirmation h2 {
+  font-family: var(--display);
+  margin: 0.2rem 0 0.45rem;
+}
+
+.confirmation p { color: var(--muted); }
+
+.confirm-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+
+@media (min-width: 720px) {
+  .field-grid { grid-template-columns: 1fr 1fr; }
+  .day-grid { grid-template-columns: 1fr 1fr; gap: 0.45rem 0.8rem; }
+  .time-pair { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 767px) {
+  .header-inner .btn-ghost { width: auto; align-self: flex-start; }
+}
