@@ -536,9 +536,9 @@ main { padding: 1.25rem 0 2.5rem; }
 
 .day-overlap {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.6rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(7.6rem, max-content);
+  column-gap: 0.65rem;
   align-items: baseline;
   font-variant-numeric: tabular-nums;
 }
@@ -551,9 +551,17 @@ main { padding: 1.25rem 0 2.5rem; }
   font-weight: 700;
 }
 
-.overlap-value { font-weight: 700; }
+.overlap-value {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
 
-.overlap-note { color: var(--faint); font-size: 0.82rem; }
+.overlap-note {
+  color: var(--faint);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
 
 .heat-scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
 
@@ -1127,10 +1135,15 @@ main { padding: 1.25rem 0 2.5rem; }
 * { scrollbar-width: thin; scrollbar-color: rgba(212, 175, 55, 0.4) transparent; }
 
 @media (min-width: 1100px) {
-  .day-list li {
-    grid-template-columns: 2.8rem minmax(0, 1fr) minmax(0, max-content);
+  .day-list {
+    grid-template-columns: 2.8rem minmax(0, 1fr) auto max-content max-content;
+    column-gap: 0.75rem;
   }
-  .day-overlap { grid-column: auto; justify-content: flex-end; min-width: 0; }
+  .day-list li {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .day-overlap { display: contents; }
 }
 
 @media (min-width: 768px) {
