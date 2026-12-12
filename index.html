@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-banner-page="roster">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,9 +23,21 @@
           <path d="M24 10 L38 24 L24 38 L10 24 Z" fill="rgba(212,175,55,0.14)" stroke="currentColor" stroke-width="1"/>
           <path d="M24 16.5 L29.5 24 L24 31.5 L18.5 24 Z" fill="currentColor"/>
         </svg>
-        <div>
-          <h1>WoW: Forever</h1>
+        <div class="brand-copy">
+          <div class="banner-frame">
+            <h1 id="banner-title">WoW: Forever</h1>
+          </div>
           <p class="subtitle">Raid Roster &amp; Availability</p>
+          <script>
+            try {
+              var cachedBanner = localStorage.getItem("wow-forever-banner");
+              if (cachedBanner && cachedBanner.trim()) {
+                cachedBanner = cachedBanner.trim();
+                document.getElementById("banner-title").textContent = cachedBanner;
+                document.title = cachedBanner;
+              }
+            } catch (e) {}
+          </script>
         </div>
       </div>
       <div class="header-actions">
@@ -186,6 +198,7 @@
   <noscript>
     <p class="noscript">This roster needs JavaScript enabled.</p>
   </noscript>
+  <script src="banner.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
