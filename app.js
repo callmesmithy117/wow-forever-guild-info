@@ -392,16 +392,14 @@ function allYesOverlap(raiders, dayIndex, dates, timeZone) {
     }
     windows.push(window);
   }
-  const note = missing
-    ? `${missing} without times`
-    : "All Yes";
+  const missingNote = missing ? `${missing} without times` : "";
   if (!windows.length) return { value: "—", note: "No times listed" };
   const startUtc = Math.max(...windows.map((window) => window.startUtc));
   const endUtc = Math.min(...windows.map((window) => window.endUtc));
-  if (startUtc >= endUtc) return { value: "None", note };
+  if (startUtc >= endUtc) return { value: "None", note: missingNote || "No overlap" };
   return {
     value: `${formatClock(startUtc, timeZone)} – ${formatClock(endUtc, timeZone)}`,
-    note,
+    note: missingNote,
   };
 }
 
@@ -726,7 +724,7 @@ function renderAvailability() {
     return `<li class="${bestSet.has(day) ? "is-best" : ""}" data-day-summary="${day}" data-yes="${yes}" data-overlap="${esc(overlap.value)}" data-overlap-note="${esc(overlap.note)}">
       <span class="day-name">${day}</span>
       <span class="day-counts"><span class="yes">${yes} Yes</span><span class="maybe">${maybe} Maybe</span><span class="no">${no} No</span></span>
-      <span class="day-overlap"><span class="overlap-label">All-Yes</span><span class="overlap-value">${esc(overlap.value)}</span>${overlap.note ? `<span class="overlap-note">${esc(overlap.note)}</span>` : ""}</span>
+      <span class="day-overlap"><span class="overlap-label">Yes overlap</span><span class="overlap-value">${esc(overlap.value)}</span><span class="overlap-note">${esc(overlap.note)}</span></span>
     </li>`;
   }).join("")}</ol>`;
 
