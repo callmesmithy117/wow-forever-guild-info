@@ -1,8 +1,7 @@
 "use strict";
 
 const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster";
-const RAID_SIZE = 40;
+  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster&tq=select%20A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S";
 const TZ_KEY = "wow-forever-tz";
 
 const ZONE_IDS = {
@@ -196,35 +195,88 @@ function cell(row, index) {
   return String(row[index] ?? "").trim();
 }
 
+const HEADER_FIELDS = {
+  "character name": "name",
+  "class": "className",
+  "primary role": "role",
+  "preferred spec": "spec",
+  "current off spec": "offSpec",
+  "current level": "level",
+  "time zone": "zone",
+  "mon": "mon",
+  "tue": "tue",
+  "wed": "wed",
+  "thu": "thu",
+  "fri": "fri",
+  "sat": "sat",
+  "sun": "sun",
+  "weeknight start": "weeknightStart",
+  "weeknight end": "weeknightEnd",
+  "weekend start": "weekendStart",
+  "weekend end": "weekendEnd",
+};
+
+function columnIndexes(headerRow) {
+  const map = {};
+  headerRow.forEach((value, index) => {
+    const key = HEADER_FIELDS[normalizeHeaderCell(value)];
+    if (key && map[key] === undefined) map[key] = index;
+  });
+  const needed = Object.values(HEADER_FIELDS);
+  if (needed.every((key) => Number.isInteger(map[key]))) return map;
+  const skipDiscord = normalizeHeaderCell(headerRow[1]) === "discord name";
+  const at = (offset) => offset + (skipDiscord && offset > 0 ? 1 : 0);
+  return {
+    name: 0,
+    className: at(1),
+    role: at(2),
+    spec: at(3),
+    offSpec: at(4),
+    level: at(5),
+    zone: at(6),
+    mon: at(7),
+    tue: at(8),
+    wed: at(9),
+    thu: at(10),
+    fri: at(11),
+    sat: at(12),
+    sun: at(13),
+    weeknightStart: at(14),
+    weeknightEnd: at(15),
+    weekendStart: at(16),
+    weekendEnd: at(17),
+  };
+}
+
 function parseRoster(text) {
   const rows = parseCsv(text);
   const headerIndex = rows.findIndex((row) => normalizeHeaderCell(row[0]) === "character name");
   if (headerIndex < 0) {
     throw new Error("The roster sheet has no Character Name header.");
   }
+  const columns = columnIndexes(rows[headerIndex]);
+  const dayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   const raiders = [];
   for (let i = headerIndex + 1; i < rows.length; i++) {
     const row = rows[i];
     if (!row || row.every((value) => String(value || "").trim() === "")) continue;
-    const name = cell(row, 0);
+    const name = cell(row, columns.name);
     if (!name || normalizeHeaderCell(name) === "character name") continue;
-    const level = Number.parseInt(cell(row, 6), 10);
+    const level = Number.parseInt(cell(row, columns.level), 10);
     raiders.push({
       name,
-      discord: cell(row, 1),
-      className: canonicalClass(cell(row, 2)),
-      role: canonicalRole(cell(row, 3)),
-      spec: cell(row, 4),
-      offSpec: cell(row, 5),
+      className: canonicalClass(cell(row, columns.className)),
+      role: canonicalRole(cell(row, columns.role)),
+      spec: cell(row, columns.spec),
+      offSpec: cell(row, columns.offSpec),
       level: Number.isFinite(level) ? level : null,
-      zoneId: parseZone(cell(row, 7)),
-      zoneLabel: cell(row, 7),
-      days: [8, 9, 10, 11, 12, 13, 14].map((index) => canonicalAvail(cell(row, index))),
-      weeknightStart: parseClock(cell(row, 15)),
-      weeknightEnd: parseClock(cell(row, 16)),
-      weekendStart: parseClock(cell(row, 17)),
-      weekendEnd: parseClock(cell(row, 18)),
-      notes: cell(row, 19),
+      zoneId: parseZone(cell(row, columns.zone)),
+      zoneLabel: cell(row, columns.zone),
+      days: dayKeys.map((key) => canonicalAvail(cell(row, columns[key]))),
+      weeknightStart: parseClock(cell(row, columns.weeknightStart)),
+      weeknightEnd: parseClock(cell(row, columns.weeknightEnd)),
+      weekendStart: parseClock(cell(row, columns.weekendStart)),
+      weekendEnd: parseClock(cell(row, columns.weekendEnd)),
     });
   }
   return raiders;
@@ -485,12 +537,6 @@ function bestNights(raiders) {
   return { max, days: DAY_KEYS.filter((_, index) => counts[index] === max) };
 }
 
-function discordLabel(name) {
-  const text = String(name || "").trim();
-  if (!text) return "—";
-  return text.startsWith("@") ? text : `@${text}`;
-}
-
 function hourHeading(hour) {
   if (hour === 24) return "12 AM";
   const shown = hour % 12 || 12;
@@ -514,7 +560,7 @@ function matches(raider) {
   if (state.classFilter !== "All" && raider.className !== state.classFilter) return false;
   const query = state.query.trim().toLowerCase();
   if (!query) return true;
-  return [raider.name, raider.discord, raider.spec, raider.offSpec, raider.notes, raider.className, raider.role]
+  return [raider.name, raider.spec, raider.offSpec, raider.className, raider.role]
     .join("\n")
     .toLowerCase()
     .includes(query);
@@ -533,12 +579,10 @@ function sortedRaiders(list, dates, timeZone) {
   return list.slice().sort((a, b) => {
     let cmp = 0;
     if (state.sortKey === "name") cmp = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-    else if (state.sortKey === "discord") cmp = a.discord.localeCompare(b.discord, undefined, { sensitivity: "base" });
     else if (state.sortKey === "role") cmp = roleRank(a.role) - roleRank(b.role);
     else if (state.sortKey === "spec") cmp = a.spec.localeCompare(b.spec, undefined, { sensitivity: "base" });
     else if (state.sortKey === "level") cmp = (a.level ?? -1) - (b.level ?? -1);
     else if (state.sortKey === "avail") cmp = yesCount(a) - yesCount(b);
-    else if (state.sortKey === "notes") cmp = a.notes.localeCompare(b.notes, undefined, { sensitivity: "base" });
     else if (state.sortKey === "weeknight" || state.sortKey === "weekend") {
       const aStart = startOf(a, state.sortKey);
       const bStart = startOf(b, state.sortKey);
@@ -587,7 +631,6 @@ function renderKpis() {
   const bestSub = best.max
     ? (best.days.length > 1 ? `${best.max} Yes each` : `${best.max} Yes`)
     : "No Yes marks yet";
-  const width = Math.min(100, (total / RAID_SIZE) * 100);
   const legend = ROLES.map((role) => {
     const count = roleCounts[role];
     const slug = role === "Melee DPS" ? "melee" : role === "Ranged DPS" ? "ranged" : role.toLowerCase();
@@ -603,8 +646,8 @@ function renderKpis() {
   document.getElementById("kpis").innerHTML = `
     <article class="kpi">
       <p class="kpi-label">Total Raiders</p>
-      <p class="kpi-value" data-kpi="total">${total} / ${RAID_SIZE}</p>
-      <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${RAID_SIZE}" aria-valuenow="${Math.min(total, RAID_SIZE)}" aria-label="Raiders toward 40"><span style="width:${width}%"></span></div>
+      <p class="kpi-value" data-kpi="total">${total}</p>
+      <p class="kpi-sub">Signed up</p>
     </article>
     <article class="kpi">
       <p class="kpi-label">Average Level</p>
@@ -812,7 +855,7 @@ function fillDrawer(day, hour) {
                   <span class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</span>
                   <span class="drawer-level">${raider.level ?? "—"}</span>
                 </div>
-                <p class="drawer-meta">${esc(discordLabel(raider.discord))} · ${esc(spec)}${off}</p>
+                <p class="drawer-meta">${esc(spec)}${off}</p>
                 <p class="drawer-window">${esc(slotWindowLabel(raider, index, dates, timeZone))}</p>
               </li>`;
             }).join("")}
@@ -871,7 +914,7 @@ function renderRoster() {
   document.getElementById("roster-cards").hidden = visible.length === 0;
 
   const headers = document.querySelectorAll(".roster-table th");
-  const keys = ["name", "discord", "role", "spec", "level", "avail", "weeknight", "weekend", "notes"];
+  const keys = ["name", "role", "spec", "level", "avail", "weeknight", "weekend"];
   headers.forEach((th, index) => {
     const active = keys[index] === state.sortKey;
     th.setAttribute("aria-sort", active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
@@ -886,14 +929,12 @@ function renderRoster() {
     const weekend = formatWindow(raider, "weekend", dates, timeZone);
     return `<tr data-character="${esc(raider.name)}" data-weeknight="${esc(weeknight)}" data-weekend="${esc(weekend)}">
       <td><span class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</span><span class="class-label">${esc(raider.className || "—")}</span></td>
-      <td class="discord">${esc(discordLabel(raider.discord))}</td>
       <td><span class="role-badge ${roleClass(raider.role)}">${esc(raider.role || "—")}</span></td>
       <td>${specBlock(raider)}</td>
       <td class="level">${raider.level ?? "—"}</td>
       <td>${availPills(raider)}</td>
       <td class="window">${esc(weeknight)}</td>
       <td class="window">${esc(weekend)}</td>
-      <td class="notes">${raider.notes ? esc(raider.notes) : "—"}</td>
     </tr>`;
   }).join("");
 
@@ -905,7 +946,7 @@ function renderRoster() {
       <div class="card-top">
         <div>
           <div class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</div>
-          <p class="card-sub">${esc(raider.className || "Unknown")} · ${esc(discordLabel(raider.discord))}</p>
+          <p class="card-sub">${esc(raider.className || "Unknown")}</p>
         </div>
         <div class="card-level">${raider.level ?? "—"}</div>
       </div>
@@ -916,7 +957,6 @@ function renderRoster() {
         <div><span>Weeknights</span><span>${esc(weeknight)}</span></div>
         <div><span>Weekends</span><span>${esc(weekend)}</span></div>
       </div>
-      ${raider.notes ? `<p class="card-notes">${esc(raider.notes)}</p>` : ""}
     </article>`;
   }).join("");
 }

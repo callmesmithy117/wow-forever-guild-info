@@ -41,7 +41,6 @@
             </svg>
             Refresh
           </button>
-          <a class="text-link" href="https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/edit" target="_blank" rel="noopener noreferrer">Google Sheet</a>
         </div>
       </div>
     </div>
@@ -121,12 +120,12 @@
 
         <div class="toolbar">
           <div class="search-wrap">
-            <label class="sr-only" for="search">Search by character, Discord, spec, or notes</label>
+            <label class="sr-only" for="search">Search by character or spec</label>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="search-icon">
               <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
               <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
-            <input id="search" type="search" placeholder="Search name, Discord, spec, or notes" autocomplete="off" enterkeyhint="search">
+            <input id="search" type="search" placeholder="Search name or spec" autocomplete="off" enterkeyhint="search">
           </div>
           <p class="showing" id="showing"></p>
         </div>
@@ -149,14 +148,12 @@
             <thead>
               <tr>
                 <th aria-sort="none"><button type="button" data-sort="name">Character</button></th>
-                <th aria-sort="none"><button type="button" data-sort="discord">Discord</button></th>
                 <th aria-sort="none"><button type="button" data-sort="role">Role</button></th>
                 <th aria-sort="none"><button type="button" data-sort="spec">Spec / Off-Spec</button></th>
                 <th aria-sort="none"><button type="button" data-sort="level">Level</button></th>
                 <th aria-sort="none"><button type="button" data-sort="avail">Availability</button></th>
                 <th aria-sort="none"><button type="button" data-sort="weeknight">Weeknight</button></th>
                 <th aria-sort="none"><button type="button" data-sort="weekend">Weekend</button></th>
-                <th aria-sort="none"><button type="button" data-sort="notes">Notes</button></th>
               </tr>
             </thead>
             <tbody id="roster-body"></tbody>
@@ -187,7 +184,7 @@
   </aside>
   <div class="heat-tip" id="heat-tip" role="tooltip" hidden></div>
   <noscript>
-    <p class="noscript">This roster reads the guild Google Sheet in your browser and needs JavaScript enabled.</p>
+    <p class="noscript">This roster needs JavaScript enabled.</p>
   </noscript>
   <script src="app.js"></script>
 </body>
