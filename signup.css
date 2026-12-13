@@ -139,6 +139,7 @@
 .day-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
 .day-grid {
+  --day-control-h: 2.6rem;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -147,6 +148,7 @@
 .day-row {
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr);
+  grid-template-rows: var(--day-control-h) var(--day-control-h);
   gap: 0.4rem 0.55rem;
   align-items: center;
   min-width: 0;
@@ -154,35 +156,52 @@
 
 .day-times {
   grid-column: 1 / -1;
+  grid-row: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.45rem;
   min-width: 0;
+  height: var(--day-control-h);
+}
+
+.day-times.is-inactive {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .day-slot {
-  display: grid;
-  gap: 0.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   min-width: 0;
+  height: var(--day-control-h);
   color: var(--faint);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+.day-slot span { flex: none; line-height: 1; }
+
 .day-slot select {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   text-transform: none;
   letter-spacing: 0;
   font-size: 1rem;
   font-weight: 650;
   color: var(--ink);
-  background: #10151e;
+  background-color: #10151e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23d4af37' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 0.7rem;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  padding: 0.48rem 0.55rem;
   cursor: pointer;
+  appearance: none;
 }
 
 .day-row-name {
@@ -199,12 +218,25 @@
   gap: 0.3rem;
 }
 
+.seg button,
+.day-slot select {
+  box-sizing: border-box;
+  height: var(--day-control-h);
+  min-height: var(--day-control-h);
+  max-height: var(--day-control-h);
+  line-height: 1.2;
+  padding: 0 0.55rem;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.day-slot select { padding-right: 1.7rem; }
+
 .seg button {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #10151e;
   color: var(--muted);
-  padding: 0.48rem 0.2rem;
   font-weight: 700;
 }
 
@@ -256,8 +288,12 @@
   .field-grid { grid-template-columns: 1fr 1fr; }
   .day-row {
     grid-template-columns: 3.4rem auto minmax(8.5rem, 1fr) minmax(8.5rem, 1fr);
+    grid-template-rows: var(--day-control-h);
   }
-  .day-times { display: contents; }
+  .day-times {
+    display: contents;
+    height: auto;
+  }
   .time-pair { grid-template-columns: 1fr 1fr; }
 }
 

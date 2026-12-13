@@ -309,12 +309,12 @@ function aggregateWindow(days, startList, endList, fallback) {
   return { start: nearestClosed(startList, earliest), end: nearestClosed(endList, latest) };
 }
 
-function timeSelect(day, kind, slots, selected) {
+function timeSelect(day, kind, slots, selected, active) {
   const label = kind === "start" ? "Start" : "End";
   const options = slots.map((index) => (
     `<option value="${index}"${index === selected ? " selected" : ""}>${esc(slotLabel(index))}</option>`
   )).join("");
-  return `<label class="day-slot">${label}<select data-time-day="${day}" data-time-kind="${kind}" aria-label="${esc(day)} ${label}">${options}</select></label>`;
+  return `<label class="day-slot"><span>${label}</span><select data-time-day="${day}" data-time-kind="${kind}" aria-label="${esc(day)} ${label}"${active ? "" : " disabled"}>${options}</select></label>`;
 }
 
 function renderDays() {
@@ -323,9 +323,7 @@ function renderDays() {
   grid.innerHTML = DAYS.map((day) => {
     const active = dayIsActive(day);
     const window = state.windows[day];
-    const times = active
-      ? `<div class="day-times">${timeSelect(day, "start", START_SLOTS, window.start)}${timeSelect(day, "end", END_SLOTS, window.end)}</div>`
-      : "";
+    const times = `<div class="day-times${active ? "" : " is-inactive"}"${active ? "" : ' aria-hidden="true"'}>${timeSelect(day, "start", START_SLOTS, window.start, active)}${timeSelect(day, "end", END_SLOTS, window.end, active)}</div>`;
     return `<div class="day-row">
       <span class="day-row-name">${day.slice(0, 3)}</span>
       <div class="seg" role="radiogroup" aria-label="${esc(day)}">
