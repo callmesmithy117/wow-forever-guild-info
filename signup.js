@@ -56,16 +56,18 @@ const SUGGESTED_ROLES = {
   Druid: ["Tank", "Healer", "Melee DPS", "Ranged DPS"],
 };
 
-const SPEC_SUGGESTIONS = {
-  Warrior: ["Fury", "Arms", "Prot"],
-  Paladin: ["Holy", "Prot", "Ret"],
-  Hunter: ["Beastmaster", "Marksmanship", "Survival"],
+const OTHER_SPEC = "Other / Custom";
+const NO_OFF_SPEC = "None";
+const CLASS_SPECS = {
+  Warrior: ["Protection", "Fury", "Fury/Prot", "Arms"],
+  Paladin: ["Holy", "Protection", "Retribution"],
+  Hunter: ["Marksmanship", "Beast Mastery", "Survival"],
   Rogue: ["Combat", "Assassination", "Subtlety"],
-  Priest: ["Discipline", "Holy", "Shadow"],
-  Shaman: ["Resto", "Elemental", "Enhancement"],
+  Priest: ["Holy", "Discipline", "Shadow"],
+  Shaman: ["Restoration", "Elemental", "Enhancement"],
   Mage: ["Frost", "Fire", "Arcane"],
-  Warlock: ["Affliction", "Demonology", "Destruction"],
-  Druid: ["Feral Tank", "Feral Cat", "Resto", "Balance"],
+  Warlock: ["Destro / SM-Ruin", "Affliction", "Demonology"],
+  Druid: ["Feral Tank", "Feral DPS (Cat)", "Restoration", "Balance"],
 };
 
 const ZONES = ["Pacific (PT)", "Mountain (MT)", "Central (CT)", "Eastern (ET)", "Alaska (AKT)", "Hawaii (HT)"];
@@ -170,15 +172,43 @@ function renderChoices() {
     `<button type="button" class="choice" role="radio" aria-checked="${state.zone === zone}" data-group="zone" data-value="${esc(zone)}">${esc(zone)}</button>`
   )).join("");
 
-  const specs = SPEC_SUGGESTIONS[state.className] || [];
-  const specValue = document.getElementById("preferred-spec").value.trim();
-  const offValue = document.getElementById("off-spec").value.trim();
-  document.getElementById("spec-choices").innerHTML = specs.map((spec) => (
-    `<button type="button" class="choice" aria-pressed="${specValue === spec}" data-fill="preferred-spec" data-value="${esc(spec)}">${esc(spec)}</button>`
-  )).join("");
-  document.getElementById("offspec-choices").innerHTML = ["None", ...specs].map((spec) => (
-    `<button type="button" class="choice" aria-pressed="${offValue === spec}" data-fill="off-spec" data-value="${esc(spec)}">${esc(spec)}</button>`
-  )).join("");
+  renderSpecSelects();
+}
+
+function optionList(options) {
+  return options.map((option) => `<option value="${esc(option)}">${esc(option)}</option>`).join("");
+}
+
+function renderSpecSelects() {
+  const preferred = document.getElementById("preferred-spec");
+  const off = document.getElementById("off-spec");
+  const previousPreferred = preferred.value;
+  const previousOff = off.value;
+  const specs = CLASS_SPECS[state.className] || [];
+  if (!state.className) {
+    preferred.disabled = true;
+    off.disabled = true;
+    preferred.innerHTML = `<option value="">Select a class first</option>`;
+    off.innerHTML = `<option value="">Select a class first</option>`;
+    syncSpecNotesFlag();
+    return;
+  }
+  preferred.disabled = false;
+  off.disabled = false;
+  preferred.innerHTML = `<option value="">Choose a spec</option>${optionList(specs)}<option value="${esc(OTHER_SPEC)}">${esc(OTHER_SPEC)}</option>`;
+  off.innerHTML = `<option value="${esc(NO_OFF_SPEC)}">${esc(NO_OFF_SPEC)}</option>${optionList(specs)}<option value="${esc(OTHER_SPEC)}">${esc(OTHER_SPEC)}</option>`;
+  const preferredAllowed = new Set([...specs, OTHER_SPEC]);
+  preferred.value = preferredAllowed.has(previousPreferred) ? previousPreferred : "";
+  const offAllowed = new Set([NO_OFF_SPEC, ...specs, OTHER_SPEC]);
+  off.value = offAllowed.has(previousOff) ? previousOff : NO_OFF_SPEC;
+  syncSpecNotesFlag();
+}
+
+function syncSpecNotesFlag() {
+  const custom = document.getElementById("preferred-spec").value === OTHER_SPEC;
+  const flag = document.getElementById("spec-notes-flag");
+  flag.textContent = custom ? "Required" : "Optional";
+  flag.className = custom ? "req" : "opt";
 }
 
 function renderDays() {
@@ -227,8 +257,9 @@ function readValues() {
   return {
     character: document.getElementById("character-name").value.trim(),
     discord: document.getElementById("discord-name").value.trim(),
-    spec: document.getElementById("preferred-spec").value.trim(),
-    offSpec: document.getElementById("off-spec").value.trim(),
+    spec: document.getElementById("preferred-spec").value,
+    offSpec: document.getElementById("off-spec").value,
+    specNotes: document.getElementById("spec-notes").value.trim(),
     level: document.getElementById("level").value.trim(),
     notes: document.getElementById("notes").value.trim(),
     weeknightStart: document.getElementById("wn-start").value,
@@ -246,6 +277,9 @@ function validate() {
   if (!state.className) errors.push(["class-choices", "Class is required."]);
   if (!state.role) errors.push(["role-choices", "Primary Role is required."]);
   if (!values.spec) errors.push(["preferred-spec", "Preferred Spec is required."]);
+  if (values.spec === OTHER_SPEC && !values.specNotes) {
+    errors.push(["spec-notes", "Spec Notes are required when Preferred Spec is Other / Custom."]);
+  }
   if (!/^\d+$/.test(values.level) || Number(values.level) < 1 || Number(values.level) > 60) {
     errors.push(["level", "Current Level must be a whole number from 1 to 60."]);
   }
@@ -293,8 +327,8 @@ function buildPayload() {
   add(ENTRY.discord, values.discord);
   add(ENTRY.className, state.className);
   add(ENTRY.role, state.role);
-  add(ENTRY.spec, values.spec);
-  if (values.offSpec) add(ENTRY.offSpec, values.offSpec);
+  add(ENTRY.spec, values.spec === OTHER_SPEC ? values.specNotes : values.spec);
+  add(ENTRY.offSpec, values.offSpec === NO_OFF_SPEC ? "" : values.offSpec);
   add(ENTRY.level, String(Number(values.level)));
   add(ENTRY.zone, state.zone);
   for (const day of DAYS) add(ENTRY[day], state.days[day]);
@@ -304,7 +338,12 @@ function buildPayload() {
     add(ENTRY.weekendStart, values.weekendStart);
     add(ENTRY.weekendEnd, values.weekendEnd);
   }
-  if (values.notes) add(ENTRY.notes, values.notes);
+  let notes = values.notes;
+  if (values.spec !== OTHER_SPEC && values.specNotes) {
+    const specNote = `Spec note: ${values.specNotes}`;
+    notes = notes ? `${specNote}\n${notes}` : specNote;
+  }
+  if (notes) add(ENTRY.notes, notes);
   params.set("fvv", "1");
   params.set("pageHistory", "0");
   params.set("submissionTimestamp", "-1");
@@ -351,13 +390,6 @@ function bind() {
       renderChoices();
       return;
     }
-    const fill = event.target.closest("[data-fill]");
-    if (fill) {
-      const input = document.getElementById(fill.dataset.fill);
-      input.value = fill.dataset.value;
-      renderChoices();
-      return;
-    }
     const dayButton = event.target.closest("[data-day]");
     if (dayButton) {
       state.days[dayButton.dataset.day] = dayButton.dataset.value;
@@ -375,8 +407,7 @@ function bind() {
     }
   });
 
-  document.getElementById("preferred-spec").addEventListener("input", renderChoices);
-  document.getElementById("off-spec").addEventListener("input", renderChoices);
+  document.getElementById("preferred-spec").addEventListener("change", syncSpecNotesFlag);
   document.getElementById("wn-start").addEventListener("change", () => markPreset("weeknight"));
   document.getElementById("wn-end").addEventListener("change", () => markPreset("weeknight"));
   document.getElementById("we-start").addEventListener("change", () => markPreset("weekend"));

@@ -54,6 +54,15 @@
 
 .field textarea { resize: vertical; min-height: 5.5rem; }
 
+.field select:disabled {
+  color: var(--faint);
+}
+
+.field select option {
+  background: #151a24;
+  color: var(--ink);
+}
+
 .field input:focus,
 .field select:focus,
 .field textarea:focus {

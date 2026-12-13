@@ -74,14 +74,21 @@
           <p class="hint">Suggested roles for the class you picked stay bright. Every roster role can still be selected.</p>
           <div class="choice-row" id="role-choices" role="radiogroup" aria-label="Primary Role"></div>
         </fieldset>
-        <label class="field" for="preferred-spec">Preferred Spec <span class="req">Required</span>
-          <input id="preferred-spec" name="spec" placeholder="e.g., Feral Tank, Resto, Fury, Frost, Combat" required>
+        <div class="field-grid">
+          <label class="field" for="preferred-spec">Preferred Spec <span class="req">Required</span>
+            <select id="preferred-spec" disabled>
+              <option value="">Select a class first</option>
+            </select>
+          </label>
+          <label class="field" for="off-spec">Current Off Spec <span class="opt">Optional</span>
+            <select id="off-spec" disabled>
+              <option value="">Select a class first</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" for="spec-notes">Spec Notes <span class="opt" id="spec-notes-flag">Optional</span>
+          <textarea id="spec-notes" rows="2" placeholder="Playing an abnormal, hybrid, or off-meta spec? Describe it here..."></textarea>
         </label>
-        <div class="choice-row spec-choices" id="spec-choices" aria-label="Spec suggestions"></div>
-        <label class="field" for="off-spec">Current Off Spec <span class="opt">Optional</span>
-          <input id="off-spec" name="offspec" placeholder="Leave blank or type None if you don't have one">
-        </label>
-        <div class="choice-row spec-choices" id="offspec-choices" aria-label="Off-spec suggestions"></div>
         <label class="field field-level" for="level">Current Level <span class="req">Required</span>
           <input id="level" name="level" inputmode="numeric" min="1" max="60" placeholder="1 to 60" required>
         </label>
