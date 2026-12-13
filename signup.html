@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
-  <link rel="stylesheet" href="signup.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="signup.css?v=11">
 </head>
 <body>
   <a class="skip" href="#signup-form">Skip to signup form</a>
@@ -102,33 +102,9 @@
           <div class="choice-row" id="tz-other" hidden></div>
         </fieldset>
         <fieldset>
-          <legend>Daily Raid Availability <span class="req">Required</span></legend>
-          <p class="hint">One window covers Mon–Fri. Another covers Sat–Sun.</p>
+          <legend>Daily schedule <span class="req">Required</span></legend>
+          <p class="hint">Choose Yes, Maybe, or No for each day. Start and end cover 6:00–11:00 PM Mountain, shown in your time zone.</p>
           <div class="day-grid" id="day-grid"></div>
-        </fieldset>
-        <fieldset id="weeknight-fields">
-          <legend>Weeknights <span class="req">Required</span></legend>
-          <div class="choice-row" id="wn-presets"></div>
-          <div class="time-pair" id="wn-custom" hidden>
-            <label class="field" for="wn-start">Earliest start
-              <select id="wn-start"></select>
-            </label>
-            <label class="field" for="wn-end">Latest end
-              <select id="wn-end"></select>
-            </label>
-          </div>
-        </fieldset>
-        <fieldset id="weekend-fields" hidden>
-          <legend>Weekend <span class="req">Required if Sat or Sun is Yes or Maybe</span></legend>
-          <div class="choice-row" id="we-presets"></div>
-          <div class="time-pair" id="we-custom" hidden>
-            <label class="field" for="we-start">Earliest start
-              <select id="we-start"></select>
-            </label>
-            <label class="field" for="we-end">Latest end
-              <select id="we-end"></select>
-            </label>
-          </div>
         </fieldset>
       </section>
 
@@ -151,7 +127,7 @@
       </div>
     </section>
   </main>
-  <script src="banner.js?v=10"></script>
-  <script src="signup.js?v=10"></script>
+  <script src="banner.js?v=11"></script>
+  <script src="signup.js?v=11"></script>
 </body>
 </html>

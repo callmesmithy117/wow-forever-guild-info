@@ -1,7 +1,7 @@
 "use strict";
 
 const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster&range=A3:S&headers=1&tq=select%20A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S";
+  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster&range=A3:U&headers=1&tq=select%20A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,U";
 const TZ_KEY = "wow-forever-tz";
 
 const ZONE_IDS = {
@@ -219,6 +219,7 @@ const HEADER_FIELDS = {
   "weeknight end": "weeknightEnd",
   "weekend start": "weekendStart",
   "weekend end": "weekendEnd",
+  "daily schedule": "dailySchedule",
 };
 
 function columnIndexes(headerRow) {
@@ -228,7 +229,7 @@ function columnIndexes(headerRow) {
     const key = HEADER_FIELDS[normalized] || (isCharacterNameHeader(value) ? "name" : null);
     if (key && map[key] === undefined) map[key] = index;
   });
-  const needed = Object.values(HEADER_FIELDS);
+  const needed = Object.values(HEADER_FIELDS).filter((key) => key !== "dailySchedule");
   if (needed.every((key) => Number.isInteger(map[key]))) return map;
   const skipDiscord = normalizeHeaderCell(headerRow[1]) === "discord name";
   const at = (offset) => offset + (skipDiscord && offset > 0 ? 1 : 0);
@@ -283,6 +284,7 @@ function parseRoster(text) {
       weeknightEnd: parseClock(cell(row, columns.weeknightEnd)),
       weekendStart: parseClock(cell(row, columns.weekendStart)),
       weekendEnd: parseClock(cell(row, columns.weekendEnd)),
+      dayWindows: parseDailySchedule(columns.dailySchedule == null ? "" : cell(row, columns.dailySchedule)),
     });
   }
   return raiders;
@@ -394,7 +396,23 @@ function instants(date, start, end, zoneId) {
   return { startUtc, endUtc };
 }
 
+function parseDailySchedule(text) {
+  const windows = Array(7).fill(null);
+  const index = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 };
+  for (const part of String(text || "").split(";")) {
+    const match = part.trim().match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2}:\d{2}\s*[AP]M)\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)$/i);
+    if (!match) continue;
+    const start = parseClock(match[2].replace(/\s+/g, " "));
+    const end = parseClock(match[3].replace(/\s+/g, " "));
+    if (!start || !end) continue;
+    windows[index[match[1].toLowerCase()]] = { start, end };
+  }
+  return windows;
+}
+
 function dayClocks(raider, dayIndex) {
+  const custom = raider.dayWindows && raider.dayWindows[dayIndex];
+  if (custom && custom.start && custom.end) return custom;
   if (dayIndex >= 5) return { start: raider.weekendStart, end: raider.weekendEnd };
   return { start: raider.weeknightStart, end: raider.weeknightEnd };
 }
@@ -473,6 +491,27 @@ function formatClock(utc, timeZone) {
   }
   const meridiem = String(parts.dayPeriod || "").replace(/\./g, "").toUpperCase();
   return `${parts.hour}:${parts.minute} ${meridiem}`;
+}
+
+function groupWindow(raider, indexes, dates, timeZone) {
+  const pieces = [];
+  const keys = [];
+  for (const index of indexes) {
+    if (raider.days[index] !== "Yes" && raider.days[index] !== "Maybe") continue;
+    const clocks = dayClocks(raider, index);
+    if (!clocks.start || !clocks.end) continue;
+    keys.push(`${clocks.start.h}:${clocks.start.min}-${clocks.end.h}:${clocks.end.min}`);
+    pieces.push(`${DAY_KEYS[index]} ${slotWindowLabel(raider, index, dates, timeZone)}`);
+  }
+  if (!pieces.length) {
+    const text = formatWindow(raider, indexes[0] >= 5 ? "weekend" : "weeknight", dates, timeZone);
+    return { text, title: text };
+  }
+  if (new Set(keys).size === 1) {
+    const text = pieces[0].slice(pieces[0].indexOf(" ") + 1);
+    return { text, title: text };
+  }
+  return { text: "Varies", title: pieces.join(" · ") };
 }
 
 function formatWindow(raider, kind, dates, timeZone) {
@@ -931,24 +970,24 @@ function renderRoster() {
   });
 
   document.getElementById("roster-body").innerHTML = visible.map((raider) => {
-    const weeknight = formatWindow(raider, "weeknight", dates, timeZone);
-    const weekend = formatWindow(raider, "weekend", dates, timeZone);
-    return `<tr data-character="${esc(raider.name)}" data-weeknight="${esc(weeknight)}" data-weekend="${esc(weekend)}">
+    const weeknight = groupWindow(raider, [0, 1, 2, 3, 4], dates, timeZone);
+    const weekend = groupWindow(raider, [5, 6], dates, timeZone);
+    return `<tr data-character="${esc(raider.name)}" data-weeknight="${esc(weeknight.text)}" data-weekend="${esc(weekend.text)}">
       <td><span class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</span><span class="class-label">${esc(raider.className || "—")}</span></td>
       <td><span class="role-badge ${roleClass(raider.role)}">${esc(raider.role || "—")}</span></td>
       <td>${specBlock(raider)}</td>
       <td class="level">${raider.level ?? "—"}</td>
       <td>${availPills(raider)}</td>
-      <td class="window">${esc(weeknight)}</td>
-      <td class="window">${esc(weekend)}</td>
+      <td class="window" title="${esc(weeknight.title)}">${esc(weeknight.text)}</td>
+      <td class="window" title="${esc(weekend.title)}">${esc(weekend.text)}</td>
     </tr>`;
   }).join("");
 
   document.getElementById("roster-cards").innerHTML = visible.map((raider) => {
-    const weeknight = formatWindow(raider, "weeknight", dates, timeZone);
-    const weekend = formatWindow(raider, "weekend", dates, timeZone);
+    const weeknight = groupWindow(raider, [0, 1, 2, 3, 4], dates, timeZone);
+    const weekend = groupWindow(raider, [5, 6], dates, timeZone);
     const off = raider.offSpec ? `<span class="spec-off">Off-spec ${esc(raider.offSpec)}</span>` : "";
-    return `<article class="raider-card" data-character="${esc(raider.name)}" data-weeknight="${esc(weeknight)}" data-weekend="${esc(weekend)}" style="--class:${classColor(raider.className)}">
+    return `<article class="raider-card" data-character="${esc(raider.name)}" data-weeknight="${esc(weeknight.text)}" data-weekend="${esc(weekend.text)}" style="--class:${classColor(raider.className)}">
       <div class="card-top">
         <div>
           <div class="char-name" style="color:${classText(raider.className)}"><span class="swatch" style="background:${classColor(raider.className)}"></span>${esc(raider.name)}</div>
@@ -960,8 +999,8 @@ function renderRoster() {
       <div class="card-spec"><span class="spec-main">${esc(raider.spec || "—")}</span>${off}</div>
       ${availPills(raider)}
       <div class="card-windows">
-        <div><span>Weeknights</span><span>${esc(weeknight)}</span></div>
-        <div><span>Weekends</span><span>${esc(weekend)}</span></div>
+        <div><span>Weeknights</span><span title="${esc(weeknight.title)}">${esc(weeknight.text)}</span></div>
+        <div><span>Weekends</span><span title="${esc(weekend.title)}">${esc(weekend.text)}</span></div>
       </div>
     </article>`;
   }).join("");

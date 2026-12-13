@@ -23,6 +23,7 @@ const ENTRY = {
   weekendStart: "1753065351",
   weekendEnd: "1410685270",
   notes: "915154285",
+  daily: "1730218164",
 };
 
 const CLASSES = ["Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock", "Druid"];
@@ -75,24 +76,42 @@ const WEEKNIGHT_ENDS = ["7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "
 const WEEKEND_STARTS = ["Same as weeknights", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM"];
 const WEEKEND_ENDS = ["Same as weeknights", "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM", "12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "3:00 AM"];
 
-const WEEKNIGHT_PRESETS = [
-  { id: "early", label: "Early (5–8 PM)", start: "5:00 PM", end: "8:00 PM" },
-  { id: "prime", label: "Prime (6–10 PM)", start: "6:00 PM", end: "10:00 PM" },
-  { id: "late", label: "Late (8 PM–12 AM)", start: "8:00 PM", end: "12:00 AM" },
-  { id: "flex", label: "Flexible / Any", start: "4:00 PM", end: "2:00 AM" },
-  { id: "off", label: "Not Available", start: "6:00 PM", end: "11:00 PM", days: "No" },
-  { id: "custom", label: "Custom" },
-];
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MT_ORIGIN = 18 * 60;
+const SLOT_STEP = 30;
+const START_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const END_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const DEFAULT_WINDOW = { start: 0, end: 10 };
 
-const WEEKEND_PRESETS = [
-  { id: "same", label: "Same as weeknights", start: "Same as weeknights", end: "Same as weeknights" },
-  { id: "early", label: "Early (5–8 PM)", start: "5:00 PM", end: "8:00 PM" },
-  { id: "prime", label: "Prime (6–10 PM)", start: "6:00 PM", end: "10:00 PM" },
-  { id: "late", label: "Late (8 PM–12 AM)", start: "8:00 PM", end: "12:00 AM" },
-  { id: "flex", label: "Flexible / Any", start: "10:00 AM", end: "3:00 AM" },
-  { id: "off", label: "Not Available", days: "No" },
-  { id: "custom", label: "Custom" },
-];
+function formatMinutes(total) {
+  const normalized = ((total % (24 * 60)) + 24 * 60) % (24 * 60);
+  const minute = normalized % 60;
+  let hour = Math.floor(normalized / 60);
+  const meridiem = hour >= 12 ? "PM" : "AM";
+  hour %= 12;
+  if (hour === 0) hour = 12;
+  return `${hour}:${String(minute).padStart(2, "0")} ${meridiem}`;
+}
+
+function clockMinutes(label) {
+  const match = String(label || "").trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return null;
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const meridiem = match[3].toUpperCase();
+  if (meridiem === "PM" && hour !== 12) hour += 12;
+  if (meridiem === "AM" && hour === 12) hour = 0;
+  return hour * 60 + minute;
+}
+
+const ZONE_IDS = {
+  "Pacific (PT)": "America/Los_Angeles",
+  "Mountain (MT)": "America/Denver",
+  "Central (CT)": "America/Chicago",
+  "Eastern (ET)": "America/New_York",
+  "Alaska (AKT)": "America/Anchorage",
+  "Hawaii (HT)": "Pacific/Honolulu",
+};
 
 const COMMON_ZONES = [
   ["PT", "Pacific (PT)"],
@@ -119,8 +138,7 @@ const state = {
   role: "",
   zone: "",
   zoneOtherOpen: false,
-  wnPreset: "",
-  wePreset: "",
+  windows: Object.fromEntries(DAYS.map((day) => [day, { ...DEFAULT_WINDOW }])),
   days: Object.fromEntries(DAYS.map((day) => [day, ""])),
 };
 
@@ -142,34 +160,6 @@ function detectZone() {
     if (zones.includes(tz)) return label;
   }
   return "";
-}
-
-function clockMinutes(label) {
-  const match = String(label).match(/^(\d{1,2}):(\d{2}) (AM|PM)$/);
-  if (!match) return null;
-  let hour = Number(match[1]);
-  const minute = Number(match[2]);
-  if (match[3] === "PM" && hour !== 12) hour += 12;
-  if (match[3] === "AM" && hour === 12) hour = 0;
-  return hour * 60 + minute;
-}
-
-function windowIsValid(start, end) {
-  if (start === "Same as weeknights" || end === "Same as weeknights") {
-    return start === "Same as weeknights" && end === "Same as weeknights";
-  }
-  const startMin = clockMinutes(start);
-  const endMin = clockMinutes(end);
-  if (startMin == null || endMin == null) return false;
-  const endAdjusted = endMin <= startMin ? endMin + 24 * 60 : endMin;
-  const duration = endAdjusted - startMin;
-  return duration > 0 && duration <= 18 * 60;
-}
-
-function fillSelect(select, options, placeholder) {
-  const current = select.value;
-  select.innerHTML = `<option value="">${esc(placeholder)}</option>${options.map((option) => `<option value="${esc(option)}">${esc(option)}</option>`).join("")}`;
-  if (options.includes(current)) select.value = current;
 }
 
 function renderChoices() {
@@ -241,72 +231,124 @@ function syncSpecNotesFlag() {
   flag.className = custom ? "req" : "opt";
 }
 
-function renderDays() {
-  document.getElementById("day-grid").innerHTML = DAYS.map((day) => `
-    <div class="day-row">
-      <span class="day-row-name">${day.slice(0, 3)}</span>
-      <div class="seg" role="radiogroup" aria-label="${day}">
-        ${AVAILABILITY.map((value) => `<button type="button" role="radio" aria-checked="${state.days[day] === value}" data-day="${day}" data-value="${value}">${value}</button>`).join("")}
-      </div>
-    </div>`).join("");
+function dayIsActive(day) {
+  return state.days[day] === "Yes" || state.days[day] === "Maybe";
 }
 
 function weekendActive() {
-  return WEEKEND_DAYS.some((day) => state.days[day] === "Yes" || state.days[day] === "Maybe");
+  return WEEKEND_DAYS.some(dayIsActive);
 }
 
-function syncWeekendVisibility() {
-  document.getElementById("weekend-fields").hidden = !weekendActive();
-}
-
-function renderPresets() {
-  const buttons = (kind, presets) => presets.map((preset) => (
-    `<button type="button" class="choice" aria-pressed="false" data-preset="${kind}" data-id="${esc(preset.id)}">${esc(preset.label)}</button>`
-  )).join("");
-  document.getElementById("wn-presets").innerHTML = buttons("weeknight", WEEKNIGHT_PRESETS);
-  document.getElementById("we-presets").innerHTML = buttons("weekend", WEEKEND_PRESETS);
-  markPreset("weeknight");
-  markPreset("weekend");
-}
-
-function markPreset(kind) {
-  const selected = kind === "weeknight" ? state.wnPreset : state.wePreset;
-  document.querySelectorAll(`[data-preset="${kind}"]`).forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.id === selected ? "true" : "false");
-  });
-}
-
-function syncCustomVisibility() {
-  document.getElementById("wn-custom").hidden = state.wnPreset !== "custom";
-  document.getElementById("we-custom").hidden = state.wePreset !== "custom";
-}
-
-function applyPreset(kind, id) {
-  const preset = (kind === "weeknight" ? WEEKNIGHT_PRESETS : WEEKEND_PRESETS).find((item) => item.id === id);
-  if (!preset) return;
-  if (kind === "weeknight") state.wnPreset = id;
-  else state.wePreset = id;
-  const days = kind === "weeknight" ? WEEKDAYS : WEEKEND_DAYS;
-  if (preset.days === "No") setDays(days, "No");
-  else if (kind === "weeknight" && WEEKDAYS.every((day) => !state.days[day])) setDays(WEEKDAYS, "Yes");
-  else if (kind === "weekend" && !weekendActive()) setDays(WEEKEND_DAYS, "Yes");
-  const startId = kind === "weeknight" ? "wn-start" : "we-start";
-  const endId = kind === "weeknight" ? "wn-end" : "we-end";
-  if (preset.start) {
-    document.getElementById(startId).value = preset.start;
-    document.getElementById(endId).value = preset.end;
-  } else if (kind === "weekend") {
-    document.getElementById(startId).value = "";
-    document.getElementById(endId).value = "";
+function tzOffsetMs(timeZone, date) {
+  const parts = {};
+  for (const part of new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(date)) {
+    if (part.type !== "literal") parts[part.type] = part.value;
   }
-  syncCustomVisibility();
-  markPreset(kind);
+  const hour = Number(parts.hour) === 24 ? 0 : Number(parts.hour);
+  const asUTC = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), hour, Number(parts.minute), Number(parts.second));
+  return asUTC - date.getTime();
 }
 
-function setDays(days, value) {
-  for (const day of days) state.days[day] = value;
+function zoneShiftMinutes(instant = new Date()) {
+  const zoneId = ZONE_IDS[state.zone] || "America/Denver";
+  if (zoneId === "America/Denver") return 0;
+  return Math.round((tzOffsetMs(zoneId, instant) - tzOffsetMs("America/Denver", instant)) / 60000);
+}
+
+function shiftedMinutes(index) {
+  return MT_ORIGIN + index * SLOT_STEP + zoneShiftMinutes();
+}
+
+function slotLabel(index) {
+  return formatMinutes(shiftedMinutes(index));
+}
+
+function sortableMinutes(index) {
+  let minute = ((shiftedMinutes(index) % (24 * 60)) + 24 * 60) % (24 * 60);
+  if (minute < 12 * 60) minute += 24 * 60;
+  return minute;
+}
+
+function nearestClosed(list, minutes) {
+  const clocks = list.filter((item) => item !== "Same as weeknights");
+  let best = clocks[0];
+  let bestDistance = Infinity;
+  for (const item of clocks) {
+    let minute = clockMinutes(item);
+    const candidates = minute < 12 * 60 ? [minute, minute + 24 * 60] : [minute];
+    for (const candidate of candidates) {
+      const distance = Math.abs(candidate - minutes);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = item;
+      }
+    }
+  }
+  return best;
+}
+
+function aggregateWindow(days, startList, endList, fallback) {
+  const active = days.filter(dayIsActive);
+  if (!active.length) return fallback;
+  let earliest = Infinity;
+  let latest = -Infinity;
+  for (const day of active) {
+    earliest = Math.min(earliest, sortableMinutes(state.windows[day].start));
+    latest = Math.max(latest, sortableMinutes(state.windows[day].end));
+  }
+  if (!Number.isFinite(earliest)) return fallback;
+  return { start: nearestClosed(startList, earliest), end: nearestClosed(endList, latest) };
+}
+
+function timeSelect(day, kind, slots, selected) {
+  const label = kind === "start" ? "Start" : "End";
+  const options = slots.map((index) => (
+    `<option value="${index}"${index === selected ? " selected" : ""}>${esc(slotLabel(index))}</option>`
+  )).join("");
+  return `<label class="day-slot">${label}<select data-time-day="${day}" data-time-kind="${kind}" aria-label="${esc(day)} ${label}">${options}</select></label>`;
+}
+
+function renderDays() {
+  const grid = document.getElementById("day-grid");
+  if (!grid) return;
+  grid.innerHTML = DAYS.map((day) => {
+    const active = dayIsActive(day);
+    const window = state.windows[day];
+    const times = active
+      ? `<div class="day-times">${timeSelect(day, "start", START_SLOTS, window.start)}${timeSelect(day, "end", END_SLOTS, window.end)}</div>`
+      : "";
+    return `<div class="day-row">
+      <span class="day-row-name">${day.slice(0, 3)}</span>
+      <div class="seg" role="radiogroup" aria-label="${esc(day)}">
+        ${AVAILABILITY.map((value) => `<button type="button" role="radio" aria-checked="${state.days[day] === value}" data-day="${day}" data-value="${value}">${value}</button>`).join("")}
+      </div>
+      ${times}
+    </div>`;
+  }).join("");
+}
+
+function setDayStatus(day, value) {
+  state.days[day] = value;
   renderDays();
-  syncWeekendVisibility();
+}
+
+function setDayTime(day, kind, index) {
+  const window = { ...state.windows[day], [kind]: index };
+  if (window.end <= window.start) {
+    if (kind === "start") window.end = window.start + 1;
+    else window.start = window.end - 1;
+  }
+  state.windows[day] = window;
+  renderDays();
 }
 
 function readValues() {
@@ -318,10 +360,6 @@ function readValues() {
     specNotes: document.getElementById("spec-notes").value.trim(),
     level: document.getElementById("level").value.trim(),
     notes: document.getElementById("notes").value.trim(),
-    weeknightStart: document.getElementById("wn-start").value,
-    weeknightEnd: document.getElementById("wn-end").value,
-    weekendStart: document.getElementById("we-start").value,
-    weekendEnd: document.getElementById("we-end").value,
   };
 }
 
@@ -341,16 +379,12 @@ function validate() {
   }
   if (!state.zone) errors.push(["tz-choices", "Time Zone is required."]);
   if (DAYS.some((day) => !state.days[day])) errors.push(["day-grid", "Choose Yes, Maybe, or No for every day."]);
-  if (!values.weeknightStart || !values.weeknightEnd) {
-    errors.push(["wn-start", "Weeknight start and end are required."]);
-  } else if (!windowIsValid(values.weeknightStart, values.weeknightEnd)) {
-    errors.push(["wn-end", "Weeknight end has to be later than the start. After midnight, pick an AM end such as 12:00 AM."]);
-  }
-  if (weekendActive()) {
-    if (!values.weekendStart || !values.weekendEnd) {
-      errors.push(["we-start", "Weekend start and end are required when Saturday or Sunday is Yes or Maybe."]);
-    } else if (!windowIsValid(values.weekendStart, values.weekendEnd)) {
-      errors.push(["we-end", "Weekend end has to be later than the start, or choose Same as weeknights for both."]);
+  for (const day of DAYS) {
+    if (!dayIsActive(day)) continue;
+    const window = state.windows[day];
+    if (!window || window.end <= window.start) {
+      errors.push(["day-grid", `${day} needs an end time later than its start.`]);
+      break;
     }
   }
   return errors;
@@ -388,12 +422,20 @@ function buildPayload() {
   add(ENTRY.level, String(Number(values.level)));
   add(ENTRY.zone, state.zone);
   for (const day of DAYS) add(ENTRY[day], state.days[day]);
-  add(ENTRY.weeknightStart, values.weeknightStart);
-  add(ENTRY.weeknightEnd, values.weeknightEnd);
+  const weeknight = aggregateWindow(WEEKDAYS, WEEKNIGHT_STARTS, WEEKNIGHT_ENDS, { start: "6:00 PM", end: "11:00 PM" });
+  add(ENTRY.weeknightStart, weeknight.start);
+  add(ENTRY.weeknightEnd, weeknight.end);
   if (weekendActive()) {
-    add(ENTRY.weekendStart, values.weekendStart);
-    add(ENTRY.weekendEnd, values.weekendEnd);
+    const weekend = aggregateWindow(WEEKEND_DAYS, WEEKEND_STARTS, WEEKEND_ENDS, weeknight);
+    add(ENTRY.weekendStart, weekend.start);
+    add(ENTRY.weekendEnd, weekend.end);
   }
+  const schedule = DAYS.map((day, index) => {
+    if (!dayIsActive(day)) return "";
+    const window = state.windows[day];
+    return `${DAY_SHORT[index]} ${slotLabel(window.start)}-${slotLabel(window.end)}`;
+  }).filter(Boolean).join("; ");
+  if (schedule) add(ENTRY.daily, schedule);
   let notes = values.notes;
   if (values.spec !== OTHER_SPEC && values.specNotes) {
     const specNote = `Spec note: ${values.specNotes}`;
@@ -443,6 +485,8 @@ function on(id, type, handler) {
 function bind() {
   const form = document.getElementById("signup-form");
   if (form) form.addEventListener("click", (event) => {
+    const clicked = event.target.closest("button");
+    if (clicked && clicked.type !== "submit") event.preventDefault();
     const choice = event.target.closest("[data-group]");
     if (choice) {
       const value = choice.dataset.value;
@@ -454,6 +498,7 @@ function bind() {
       if (choice.dataset.group === "zone") {
         state.zone = value;
         if (OTHER_ZONES.some(([, full]) => full === value)) state.zoneOtherOpen = true;
+        renderDays();
       }
       renderChoices();
       return;
@@ -464,27 +509,15 @@ function bind() {
       return;
     }
     const dayButton = event.target.closest("[data-day]");
-    if (dayButton) {
-      state.days[dayButton.dataset.day] = dayButton.dataset.value;
-      renderDays();
-      syncWeekendVisibility();
-      return;
-    }
-    const preset = event.target.closest("[data-preset]");
-    if (preset) applyPreset(preset.dataset.preset, preset.dataset.id);
+    if (dayButton) setDayStatus(dayButton.dataset.day, dayButton.dataset.value);
+  });
+  if (form) form.addEventListener("change", (event) => {
+    const select = event.target.closest("select[data-time-day]");
+    if (!select) return;
+    setDayTime(select.dataset.timeDay, select.dataset.timeKind, Number(select.value));
   });
 
   on("preferred-spec", "change", syncSpecNotesFlag);
-  const useCustom = (kind) => {
-    if (kind === "weeknight") state.wnPreset = "custom";
-    else state.wePreset = "custom";
-    syncCustomVisibility();
-    markPreset(kind);
-  };
-  on("wn-start", "change", () => useCustom("weeknight"));
-  on("wn-end", "change", () => useCustom("weeknight"));
-  on("we-start", "change", () => useCustom("weekend"));
-  on("we-end", "change", () => useCustom("weekend"));
 
   on("signup-form", "submit", submitForm);
   on("edit-again", "click", () => {
@@ -495,13 +528,7 @@ function bind() {
 }
 
 bind();
-fillSelect(document.getElementById("wn-start"), WEEKNIGHT_STARTS, "Choose");
-fillSelect(document.getElementById("wn-end"), WEEKNIGHT_ENDS, "Choose");
-fillSelect(document.getElementById("we-start"), WEEKEND_STARTS, "Leave blank");
-fillSelect(document.getElementById("we-end"), WEEKEND_ENDS, "Leave blank");
 state.zone = detectZone();
 if (OTHER_ZONES.some(([, full]) => full === state.zone)) state.zoneOtherOpen = true;
 renderChoices();
 renderDays();
-renderPresets();
-syncWeekendVisibility();
