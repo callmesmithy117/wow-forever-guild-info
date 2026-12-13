@@ -1,0 +1,5 @@
+# Local Cloudflare secrets for `wrangler dev` only. Never commit .dev.vars.
+# This branch is not deployed. Do not run `wrangler deploy`.
+
+DISCORD_CLIENT_SECRET=replace-me
+SESSION_SECRET=replace-me-with-at-least-32-random-characters

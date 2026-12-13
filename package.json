@@ -1,0 +1,29 @@
+{
+  "name": "wow-forever-roster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Undeployed parallel backend for the WoW: Forever raid roster. Do not deploy.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
+    "test": "node --experimental-sqlite --import tsx --test test/*.test.ts",
+    "start": "node --experimental-sqlite --import tsx src/adapters/node.ts",
+    "start:dist": "node --experimental-sqlite dist/adapters/node.js",
+    "import:csv": "node --experimental-sqlite --import tsx scripts/import-csv.ts",
+    "seed:demo": "node --experimental-sqlite --import tsx scripts/seed-demo.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.8",
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
