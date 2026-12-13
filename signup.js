@@ -70,26 +70,39 @@ const CLASS_SPECS = {
   Druid: ["Feral Tank", "Feral DPS (Cat)", "Restoration", "Balance"],
 };
 
-const ZONES = ["Pacific (PT)", "Mountain (MT)", "Central (CT)", "Eastern (ET)", "Alaska (AKT)", "Hawaii (HT)"];
-
 const WEEKNIGHT_STARTS = ["4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM"];
 const WEEKNIGHT_ENDS = ["7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM", "12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM"];
 const WEEKEND_STARTS = ["Same as weeknights", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM"];
 const WEEKEND_ENDS = ["Same as weeknights", "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM", "12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "3:00 AM"];
 
 const WEEKNIGHT_PRESETS = [
-  ["5:00 PM", "10:00 PM"],
-  ["6:00 PM", "11:00 PM"],
-  ["6:30 PM", "11:00 PM"],
-  ["7:00 PM", "12:00 AM"],
-  ["8:00 PM", "11:30 PM"],
+  { id: "early", label: "Early (5–8 PM)", start: "5:00 PM", end: "8:00 PM" },
+  { id: "prime", label: "Prime (6–10 PM)", start: "6:00 PM", end: "10:00 PM" },
+  { id: "late", label: "Late (8 PM–12 AM)", start: "8:00 PM", end: "12:00 AM" },
+  { id: "flex", label: "Flexible / Any", start: "4:00 PM", end: "2:00 AM" },
+  { id: "off", label: "Not Available", start: "6:00 PM", end: "11:00 PM", days: "No" },
+  { id: "custom", label: "Custom" },
 ];
 
 const WEEKEND_PRESETS = [
-  ["Same as weeknights", "Same as weeknights"],
-  ["10:00 AM", "11:00 PM"],
-  ["12:00 PM", "11:00 PM"],
-  ["6:00 PM", "2:00 AM"],
+  { id: "same", label: "Same as weeknights", start: "Same as weeknights", end: "Same as weeknights" },
+  { id: "early", label: "Early (5–8 PM)", start: "5:00 PM", end: "8:00 PM" },
+  { id: "prime", label: "Prime (6–10 PM)", start: "6:00 PM", end: "10:00 PM" },
+  { id: "late", label: "Late (8 PM–12 AM)", start: "8:00 PM", end: "12:00 AM" },
+  { id: "flex", label: "Flexible / Any", start: "10:00 AM", end: "3:00 AM" },
+  { id: "off", label: "Not Available", days: "No" },
+  { id: "custom", label: "Custom" },
+];
+
+const COMMON_ZONES = [
+  ["PT", "Pacific (PT)"],
+  ["MT", "Mountain (MT)"],
+  ["CT", "Central (CT)"],
+  ["ET", "Eastern (ET)"],
+];
+const OTHER_ZONES = [
+  ["AKT", "Alaska (AKT)"],
+  ["HT", "Hawaii (HT)"],
 ];
 
 const ZONE_MATCH = [
@@ -105,6 +118,9 @@ const state = {
   className: "",
   role: "",
   zone: "",
+  zoneOtherOpen: false,
+  wnPreset: "",
+  wePreset: "",
   days: Object.fromEntries(DAYS.map((day) => [day, ""])),
 };
 
@@ -173,11 +189,20 @@ function renderChoices() {
     return `<button type="button" class="choice" role="radio" aria-checked="${state.role === role}" aria-disabled="${enabled ? "false" : "true"}" ${enabled ? "" : "disabled"} data-group="role" data-value="${esc(role)}">${esc(role)}</button>`;
   }).join("");
 
-  document.getElementById("tz-choices").innerHTML = ZONES.map((zone) => (
-    `<button type="button" class="choice" role="radio" aria-checked="${state.zone === zone}" data-group="zone" data-value="${esc(zone)}">${esc(zone)}</button>`
-  )).join("");
-
+  renderZones();
   renderSpecSelects();
+}
+
+function renderZones() {
+  const extraSelected = OTHER_ZONES.some(([, full]) => full === state.zone);
+  const otherOpen = state.zoneOtherOpen || extraSelected;
+  const zoneButton = ([short, full]) => (
+    `<button type="button" class="choice" role="radio" aria-checked="${state.zone === full}" data-group="zone" data-value="${esc(full)}">${esc(short)}</button>`
+  );
+  document.getElementById("tz-choices").innerHTML = `${COMMON_ZONES.map(zoneButton).join("")}<button type="button" class="choice" id="tz-other-toggle" aria-expanded="${otherOpen}" aria-checked="${extraSelected}">Other</button>`;
+  const other = document.getElementById("tz-other");
+  other.hidden = !otherOpen;
+  other.innerHTML = OTHER_ZONES.map(zoneButton).join("");
 }
 
 function optionList(options) {
@@ -235,21 +260,47 @@ function syncWeekendVisibility() {
 }
 
 function renderPresets() {
-  document.getElementById("wn-presets").innerHTML = WEEKNIGHT_PRESETS.map(([start, end]) => (
-    `<button type="button" class="choice" data-preset="weeknight" data-start="${esc(start)}" data-end="${esc(end)}">${esc(start)} – ${esc(end)}</button>`
+  const buttons = (kind, presets) => presets.map((preset) => (
+    `<button type="button" class="choice" aria-pressed="false" data-preset="${kind}" data-id="${esc(preset.id)}">${esc(preset.label)}</button>`
   )).join("");
-  document.getElementById("we-presets").innerHTML = WEEKEND_PRESETS.map(([start, end]) => {
-    const label = start === "Same as weeknights" ? "Same as weeknights" : `${start} – ${end}`;
-    return `<button type="button" class="choice" data-preset="weekend" data-start="${esc(start)}" data-end="${esc(end)}">${esc(label)}</button>`;
-  }).join("");
+  document.getElementById("wn-presets").innerHTML = buttons("weeknight", WEEKNIGHT_PRESETS);
+  document.getElementById("we-presets").innerHTML = buttons("weekend", WEEKEND_PRESETS);
+  markPreset("weeknight");
+  markPreset("weekend");
 }
 
 function markPreset(kind) {
-  const start = document.getElementById(kind === "weeknight" ? "wn-start" : "we-start").value;
-  const end = document.getElementById(kind === "weeknight" ? "wn-end" : "we-end").value;
+  const selected = kind === "weeknight" ? state.wnPreset : state.wePreset;
   document.querySelectorAll(`[data-preset="${kind}"]`).forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.start === start && button.dataset.end === end ? "true" : "false");
+    button.setAttribute("aria-pressed", button.dataset.id === selected ? "true" : "false");
   });
+}
+
+function syncCustomVisibility() {
+  document.getElementById("wn-custom").hidden = state.wnPreset !== "custom";
+  document.getElementById("we-custom").hidden = state.wePreset !== "custom";
+}
+
+function applyPreset(kind, id) {
+  const preset = (kind === "weeknight" ? WEEKNIGHT_PRESETS : WEEKEND_PRESETS).find((item) => item.id === id);
+  if (!preset) return;
+  if (kind === "weeknight") state.wnPreset = id;
+  else state.wePreset = id;
+  const days = kind === "weeknight" ? WEEKDAYS : WEEKEND_DAYS;
+  if (preset.days === "No") setDays(days, "No");
+  else if (kind === "weeknight" && WEEKDAYS.every((day) => !state.days[day])) setDays(WEEKDAYS, "Yes");
+  else if (kind === "weekend" && !weekendActive()) setDays(WEEKEND_DAYS, "Yes");
+  const startId = kind === "weeknight" ? "wn-start" : "we-start";
+  const endId = kind === "weeknight" ? "wn-end" : "we-end";
+  if (preset.start) {
+    document.getElementById(startId).value = preset.start;
+    document.getElementById(endId).value = preset.end;
+  } else if (kind === "weekend") {
+    document.getElementById(startId).value = "";
+    document.getElementById(endId).value = "";
+  }
+  syncCustomVisibility();
+  markPreset(kind);
 }
 
 function setDays(days, value) {
@@ -400,8 +451,16 @@ function bind() {
         if (choice.disabled || choice.getAttribute("aria-disabled") === "true") return;
         state.role = value;
       }
-      if (choice.dataset.group === "zone") state.zone = value;
+      if (choice.dataset.group === "zone") {
+        state.zone = value;
+        if (OTHER_ZONES.some(([, full]) => full === value)) state.zoneOtherOpen = true;
+      }
       renderChoices();
+      return;
+    }
+    if (event.target.closest("#tz-other-toggle")) {
+      state.zoneOtherOpen = !state.zoneOtherOpen;
+      renderZones();
       return;
     }
     const dayButton = event.target.closest("[data-day]");
@@ -412,35 +471,20 @@ function bind() {
       return;
     }
     const preset = event.target.closest("[data-preset]");
-    if (preset) {
-      const startId = preset.dataset.preset === "weeknight" ? "wn-start" : "we-start";
-      const endId = preset.dataset.preset === "weeknight" ? "wn-end" : "we-end";
-      document.getElementById(startId).value = preset.dataset.start;
-      document.getElementById(endId).value = preset.dataset.end;
-      markPreset(preset.dataset.preset);
-    }
+    if (preset) applyPreset(preset.dataset.preset, preset.dataset.id);
   });
 
   on("preferred-spec", "change", syncSpecNotesFlag);
-  on("wn-start", "change", () => markPreset("weeknight"));
-  on("wn-end", "change", () => markPreset("weeknight"));
-  on("we-start", "change", () => markPreset("weekend"));
-  on("we-end", "change", () => markPreset("weekend"));
-
-  on("apply-weeknights", "click", () => {
-    setDays(WEEKDAYS, "Yes");
-    if (!document.getElementById("wn-start").value) document.getElementById("wn-start").value = "6:00 PM";
-    if (!document.getElementById("wn-end").value) document.getElementById("wn-end").value = "11:00 PM";
-    markPreset("weeknight");
-  });
-
-  on("copy-weekend", "click", () => {
-    if (!weekendActive()) setDays(WEEKEND_DAYS, "Yes");
-    document.getElementById("we-start").value = "Same as weeknights";
-    document.getElementById("we-end").value = "Same as weeknights";
-    syncWeekendVisibility();
-    markPreset("weekend");
-  });
+  const useCustom = (kind) => {
+    if (kind === "weeknight") state.wnPreset = "custom";
+    else state.wePreset = "custom";
+    syncCustomVisibility();
+    markPreset(kind);
+  };
+  on("wn-start", "change", () => useCustom("weeknight"));
+  on("wn-end", "change", () => useCustom("weeknight"));
+  on("we-start", "change", () => useCustom("weekend"));
+  on("we-end", "change", () => useCustom("weekend"));
 
   on("signup-form", "submit", submitForm);
   on("edit-again", "click", () => {
@@ -456,6 +500,7 @@ fillSelect(document.getElementById("wn-end"), WEEKNIGHT_ENDS, "Choose");
 fillSelect(document.getElementById("we-start"), WEEKEND_STARTS, "Leave blank");
 fillSelect(document.getElementById("we-end"), WEEKEND_ENDS, "Leave blank");
 state.zone = detectZone();
+if (OTHER_ZONES.some(([, full]) => full === state.zone)) state.zoneOtherOpen = true;
 renderChoices();
 renderDays();
 renderPresets();
