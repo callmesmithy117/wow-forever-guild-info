@@ -112,6 +112,23 @@
   color: var(--gold-2);
 }
 
+.choice:disabled,
+.choice[aria-disabled="true"] {
+  opacity: 0.38;
+  color: var(--faint);
+  background: #10151e;
+  border-color: rgba(255, 255, 255, 0.06);
+  cursor: not-allowed;
+}
+
+.choice:disabled:hover,
+.choice[aria-disabled="true"]:hover {
+  background: #10151e;
+  color: var(--faint);
+  border-color: rgba(255, 255, 255, 0.06);
+  filter: none;
+}
+
 .choice.is-suggested:not([aria-checked="true"]) {
   border-color: rgba(212, 175, 55, 0.4);
 }
