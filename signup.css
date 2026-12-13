@@ -106,7 +106,8 @@
   font-weight: 700;
 }
 
-.choice[aria-checked="true"] {
+.choice[aria-checked="true"],
+.choice[aria-pressed="true"] {
   background: rgba(212, 175, 55, 0.16);
   border-color: var(--line-strong);
   color: var(--gold-2);
@@ -137,13 +138,51 @@
 
 .day-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
-.day-grid { display: grid; gap: 0.4rem; }
+.day-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
 
 .day-row {
   display: grid;
-  grid-template-columns: 3.4rem 1fr;
-  gap: 0.45rem;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.4rem 0.55rem;
   align-items: center;
+  min-width: 0;
+}
+
+.day-times {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.day-slot {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.day-slot select {
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+  background: #10151e;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 0.48rem 0.55rem;
+  cursor: pointer;
 }
 
 .day-row-name {
@@ -215,7 +254,10 @@
 
 @media (min-width: 720px) {
   .field-grid { grid-template-columns: 1fr 1fr; }
-  .day-grid { grid-template-columns: 1fr 1fr; gap: 0.45rem 0.8rem; }
+  .day-row {
+    grid-template-columns: 3.4rem auto minmax(8.5rem, 1fr) minmax(8.5rem, 1fr);
+  }
+  .day-times { display: contents; }
   .time-pair { grid-template-columns: 1fr 1fr; }
 }
 
