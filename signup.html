@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="signup.css">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="signup.css?v=9">
 </head>
 <body>
   <a class="skip" href="#signup-form">Skip to signup form</a>
@@ -71,7 +71,7 @@
         </fieldset>
         <fieldset>
           <legend>Primary Role <span class="req">Required</span></legend>
-          <p class="hint">Suggested roles for the class you picked stay bright. Every roster role can still be selected.</p>
+          <p class="hint" id="role-hint">Pick a class. Roles that class can't play are disabled.</p>
           <div class="choice-row" id="role-choices" role="radiogroup" aria-label="Primary Role"></div>
         </fieldset>
         <div class="field-grid">
@@ -154,7 +154,7 @@
       </div>
     </section>
   </main>
-  <script src="banner.js"></script>
-  <script src="signup.js"></script>
+  <script src="banner.js?v=9"></script>
+  <script src="signup.js?v=9"></script>
 </body>
 </html>

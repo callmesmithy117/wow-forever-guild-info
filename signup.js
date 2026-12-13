@@ -162,10 +162,15 @@ function renderChoices() {
     return `<button type="button" class="choice" role="radio" aria-checked="${state.className === name}" data-group="class" data-value="${esc(name)}"><span class="swatch" style="background:${color}"></span>${esc(name)}</button>`;
   }).join("");
 
-  const suggested = new Set(SUGGESTED_ROLES[state.className] || ROLES);
+  const allowed = state.className ? (SUGGESTED_ROLES[state.className] || []) : null;
+  if (allowed && state.role && !allowed.includes(state.role)) state.role = "";
+  if (allowed && allowed.length === 1) state.role = allowed[0];
+  document.getElementById("role-hint").textContent = state.className
+    ? "Roles this class can't play are disabled."
+    : "Pick a class. Roles that class can't play are disabled.";
   document.getElementById("role-choices").innerHTML = ROLES.map((role) => {
-    const mark = suggested.has(role) ? " is-suggested" : "";
-    return `<button type="button" class="choice${mark}" role="radio" aria-checked="${state.role === role}" data-group="role" data-value="${esc(role)}">${esc(role)}</button>`;
+    const enabled = !allowed || allowed.includes(role);
+    return `<button type="button" class="choice" role="radio" aria-checked="${state.role === role}" aria-disabled="${enabled ? "false" : "true"}" ${enabled ? "" : "disabled"} data-group="role" data-value="${esc(role)}">${esc(role)}</button>`;
   }).join("");
 
   document.getElementById("tz-choices").innerHTML = ZONES.map((zone) => (
@@ -379,13 +384,22 @@ async function submitForm(event) {
   }
 }
 
+function on(id, type, handler) {
+  const node = document.getElementById(id);
+  if (node) node.addEventListener(type, handler);
+}
+
 function bind() {
-  document.getElementById("signup-form").addEventListener("click", (event) => {
+  const form = document.getElementById("signup-form");
+  if (form) form.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-group]");
     if (choice) {
       const value = choice.dataset.value;
       if (choice.dataset.group === "class") state.className = value;
-      if (choice.dataset.group === "role") state.role = value;
+      if (choice.dataset.group === "role") {
+        if (choice.disabled || choice.getAttribute("aria-disabled") === "true") return;
+        state.role = value;
+      }
       if (choice.dataset.group === "zone") state.zone = value;
       renderChoices();
       return;
@@ -407,20 +421,20 @@ function bind() {
     }
   });
 
-  document.getElementById("preferred-spec").addEventListener("change", syncSpecNotesFlag);
-  document.getElementById("wn-start").addEventListener("change", () => markPreset("weeknight"));
-  document.getElementById("wn-end").addEventListener("change", () => markPreset("weeknight"));
-  document.getElementById("we-start").addEventListener("change", () => markPreset("weekend"));
-  document.getElementById("we-end").addEventListener("change", () => markPreset("weekend"));
+  on("preferred-spec", "change", syncSpecNotesFlag);
+  on("wn-start", "change", () => markPreset("weeknight"));
+  on("wn-end", "change", () => markPreset("weeknight"));
+  on("we-start", "change", () => markPreset("weekend"));
+  on("we-end", "change", () => markPreset("weekend"));
 
-  document.getElementById("apply-weeknights").addEventListener("click", () => {
+  on("apply-weeknights", "click", () => {
     setDays(WEEKDAYS, "Yes");
     if (!document.getElementById("wn-start").value) document.getElementById("wn-start").value = "6:00 PM";
     if (!document.getElementById("wn-end").value) document.getElementById("wn-end").value = "11:00 PM";
     markPreset("weeknight");
   });
 
-  document.getElementById("copy-weekend").addEventListener("click", () => {
+  on("copy-weekend", "click", () => {
     if (!weekendActive()) setDays(WEEKEND_DAYS, "Yes");
     document.getElementById("we-start").value = "Same as weeknights";
     document.getElementById("we-end").value = "Same as weeknights";
@@ -428,14 +442,15 @@ function bind() {
     markPreset("weekend");
   });
 
-  document.getElementById("signup-form").addEventListener("submit", submitForm);
-  document.getElementById("edit-again").addEventListener("click", () => {
+  on("signup-form", "submit", submitForm);
+  on("edit-again", "click", () => {
     document.getElementById("confirmation").hidden = true;
     document.getElementById("signup-form").hidden = false;
     document.getElementById("character-name").focus();
   });
 }
 
+bind();
 fillSelect(document.getElementById("wn-start"), WEEKNIGHT_STARTS, "Choose");
 fillSelect(document.getElementById("wn-end"), WEEKNIGHT_ENDS, "Choose");
 fillSelect(document.getElementById("we-start"), WEEKEND_STARTS, "Leave blank");
@@ -445,4 +460,3 @@ renderChoices();
 renderDays();
 renderPresets();
 syncWeekendVisibility();
-bind();
