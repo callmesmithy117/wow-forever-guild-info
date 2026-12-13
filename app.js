@@ -1,7 +1,7 @@
 "use strict";
 
 const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster&tq=select%20A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S";
+  "https://docs.google.com/spreadsheets/d/1kgnBpmwMyGwtKuUgQ40Z5_B8kspbTEC1qihs2cZOPmU/gviz/tq?tqx=out:csv&sheet=Roster&range=A3:S&headers=1&tq=select%20A,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S";
 const TZ_KEY = "wow-forever-tz";
 
 const ZONE_IDS = {
@@ -128,6 +128,11 @@ function normalizeHeaderCell(value) {
     .toLowerCase();
 }
 
+function isCharacterNameHeader(value) {
+  const cell = normalizeHeaderCell(value);
+  return cell === "character name" || cell.endsWith(" character name");
+}
+
 function canonicalClass(value) {
   const key = String(value || "").trim().toLowerCase();
   return CLASS_ORDER.find((name) => name.toLowerCase() === key) || String(value || "").trim();
@@ -219,7 +224,8 @@ const HEADER_FIELDS = {
 function columnIndexes(headerRow) {
   const map = {};
   headerRow.forEach((value, index) => {
-    const key = HEADER_FIELDS[normalizeHeaderCell(value)];
+    const normalized = normalizeHeaderCell(value);
+    const key = HEADER_FIELDS[normalized] || (isCharacterNameHeader(value) ? "name" : null);
     if (key && map[key] === undefined) map[key] = index;
   });
   const needed = Object.values(HEADER_FIELDS);
@@ -250,7 +256,7 @@ function columnIndexes(headerRow) {
 
 function parseRoster(text) {
   const rows = parseCsv(text);
-  const headerIndex = rows.findIndex((row) => normalizeHeaderCell(row[0]) === "character name");
+  const headerIndex = rows.findIndex((row) => isCharacterNameHeader(row[0]));
   if (headerIndex < 0) {
     throw new Error("The roster sheet has no Character Name header.");
   }
@@ -261,7 +267,7 @@ function parseRoster(text) {
     const row = rows[i];
     if (!row || row.every((value) => String(value || "").trim() === "")) continue;
     const name = cell(row, columns.name);
-    if (!name || normalizeHeaderCell(name) === "character name") continue;
+    if (!name || isCharacterNameHeader(name)) continue;
     const level = Number.parseInt(cell(row, columns.level), 10);
     raiders.push({
       name,
