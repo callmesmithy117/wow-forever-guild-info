@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-banner-page="signup">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d1016">
+  <meta name="description" content="Sign up or update your WoW: Forever raid roster entry.">
+  <title>WoW: Forever · Sign Up</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3 L45 24 L24 45 L3 24 Z' fill='%230d1016' stroke='%23d4af37' stroke-width='2.5'/%3E%3Cpath d='M24 15 L31 24 L24 33 L17 24 Z' fill='%23d4af37'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="signup.css?v=11">
+</head>
+<body>
+  <a class="skip" href="#signup-form">Skip to signup form</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="crest" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 2.5 L45.5 24 L24 45.5 L2.5 24 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M24 10 L38 24 L24 38 L10 24 Z" fill="rgba(212,175,55,0.14)" stroke="currentColor" stroke-width="1"/>
+          <path d="M24 16.5 L29.5 24 L24 31.5 L18.5 24 Z" fill="currentColor"/>
+        </svg>
+        <div class="brand-copy">
+          <div class="banner-frame">
+            <h1 id="banner-title">WoW: Forever</h1>
+          </div>
+          <p class="subtitle">Sign Up / Update Info</p>
+        </div>
+      </div>
+      <a class="btn btn-ghost" href="index.html">← Back to Roster</a>
+    </div>
+  </header>
+
+  <main class="wrap signup-main">
+    <div id="auth-error" class="banner auth-error" hidden>
+      <p id="auth-error-text"></p>
+    </div>
+
+    <section id="login-gate" class="panel login-gate" hidden>
+      <p class="kicker">Discord</p>
+      <h2>Log in to sign up</h2>
+      <p class="signup-note">Characters are tied to your Discord account. You can edit your own. Officers can edit any character.</p>
+      <a class="btn btn-primary" id="login-link" href="/api/auth/login?return=/signup.html">Log in with Discord</a>
+    </section>
+
+    <form id="signup-form" class="panel signup-form" hidden novalidate>
+      <p class="signup-note" id="who-line"></p>
+      <div id="form-errors" class="form-errors" role="alert" hidden></div>
+      <p id="save-note" class="signup-note" hidden></p>
+
+      <section class="signup-section mine-bar">
+        <label class="field" for="mine-select">Your characters
+          <select id="mine-select">
+            <option value="">New character</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="signup-section">
+        <p class="kicker">Who you are</p>
+        <label class="field" for="character-name">Character Name <span class="req">Required</span>
+          <input id="character-name" name="character" autocomplete="nickname" maxlength="32" required>
+        </label>
+      </section>
+
+      <section class="signup-section">
+        <p class="kicker">Class and role</p>
+        <fieldset>
+          <legend>Class <span class="req">Required</span></legend>
+          <div class="choice-grid" id="class-choices" role="radiogroup" aria-label="Class"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Primary Role <span class="req">Required</span></legend>
+          <p class="hint" id="role-hint">Pick a class. Roles that class can't play are disabled.</p>
+          <div class="choice-row" id="role-choices" role="radiogroup" aria-label="Primary Role"></div>
+        </fieldset>
+        <div class="field-grid">
+          <label class="field" for="preferred-spec">Preferred Spec <span class="req">Required</span>
+            <select id="preferred-spec" disabled>
+              <option value="">Select a class first</option>
+            </select>
+          </label>
+          <label class="field" for="off-spec">Current Off Spec <span class="opt">Optional</span>
+            <select id="off-spec" disabled>
+              <option value="">Select a class first</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" for="spec-notes">Spec Notes <span class="opt" id="spec-notes-flag">Optional</span>
+          <textarea id="spec-notes" rows="2" maxlength="280" placeholder="Playing an abnormal, hybrid, or off-meta spec? Describe it here..."></textarea>
+        </label>
+        <label class="field field-level" for="level">Current Level <span class="req">Required</span>
+          <input id="level" name="level" inputmode="numeric" min="1" max="60" placeholder="1 to 60" required>
+        </label>
+      </section>
+
+      <section class="signup-section">
+        <p class="kicker">When you can raid</p>
+        <fieldset>
+          <legend>Time Zone <span class="req">Required</span></legend>
+          <p class="hint">Start and end times are the 6:00–11:00 PM Mountain raid window, shown in this zone.</p>
+          <div class="choice-row" id="tz-choices" role="radiogroup" aria-label="Time Zone"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Daily Raid Availability <span class="req">Required</span></legend>
+          <div class="day-editor" id="day-editor"></div>
+        </fieldset>
+      </section>
+
+      <section class="signup-section">
+        <label class="field" for="notes">Notes <span class="opt">Optional</span>
+          <textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="Officers can see this. It is not shown on the public roster."></textarea>
+        </label>
+      </section>
+
+      <div class="confirm-actions">
+        <button type="submit" class="btn btn-primary" id="submit-btn">Save character</button>
+        <button type="button" class="btn btn-ghost" id="delete-btn" hidden>Delete character</button>
+      </div>
+    </form>
+  </main>
+  <script src="banner.js?v=11"></script>
+  <script src="signup.js?v=11"></script>
+</body>
+</html>

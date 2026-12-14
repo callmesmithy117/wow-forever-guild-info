@@ -1,0 +1,28 @@
+# PARALLEL DEVELOPMENT ONLY.
+# Do not deploy this worker. The live site is the static GitHub Pages build on main.
+# There is no production route on purpose. Secrets are not stored here.
+
+name = "wow-forever-roster"
+main = "src/adapters/cloudflare.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wow-forever-roster"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Non-secret placeholders. Set real values in the dashboard or with `wrangler secret put`.
+# Never put DISCORD_CLIENT_SECRET or SESSION_SECRET in this file.
+[vars]
+DISCORD_CLIENT_ID = ""
+DISCORD_REDIRECT_URI = ""
+DISCORD_GUILD_ID = ""
+DISCORD_OFFICER_ROLE_IDS = ""

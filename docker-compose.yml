@@ -1,0 +1,24 @@
+# Self-hosted WoW: Forever roster. Do not point this at the live GitHub Pages site.
+# Copy .env.example to .env before `docker compose up`. Compose reads .env for the
+# ${VAR} substitutions below. Nothing in this file is a secret.
+
+services:
+  roster:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      SQLITE_PATH: /data/roster.sqlite
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-http://localhost:8787/api/auth/callback}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_OFFICER_ROLE_IDS: ${DISCORD_OFFICER_ROLE_IDS:-}
+    volumes:
+      - roster-data:/data
+
+volumes:
+  roster-data:
