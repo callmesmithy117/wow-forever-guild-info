@@ -199,6 +199,15 @@ a { color: var(--gold-2); }
   flex: none;
 }
 
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
 .header-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1167,6 +1176,8 @@ main { padding: 1.25rem 0 2.5rem; }
   .drawer-head { padding-top: 0.7rem; }
   .header-inner { align-items: stretch; flex-direction: column; }
   .header-actions { align-items: stretch; }
+  .header-links { width: 100%; flex-direction: column; align-items: stretch; }
+  .header-links .btn { width: 100%; }
   .btn-primary { width: 100%; }
   .header-meta { justify-content: space-between; }
   .crest { width: 38px; height: 38px; }

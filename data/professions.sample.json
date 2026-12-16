@@ -1,0 +1,355 @@
+{
+  "_comment": "SAMPLE DATA, PROTOTYPE. Every character below is fictional and was written for this layout. This is not the live guild roster, it is not read from signup, and it must not be treated as real skills or recipes. Notable recipes are a short classic-era subset, not a full profession book.",
+  "sample": true,
+  "notice": "Sample data, prototype. These characters are made up for this layout. They are not the live guild roster, and professions are not collected from signup yet.",
+  "skillCap": 300,
+  "professions": [
+    { "id": "alchemy", "name": "Alchemy", "kind": "primary" },
+    { "id": "blacksmithing", "name": "Blacksmithing", "kind": "primary" },
+    { "id": "enchanting", "name": "Enchanting", "kind": "primary" },
+    { "id": "engineering", "name": "Engineering", "kind": "primary" },
+    { "id": "herbalism", "name": "Herbalism", "kind": "primary" },
+    { "id": "leatherworking", "name": "Leatherworking", "kind": "primary" },
+    { "id": "mining", "name": "Mining", "kind": "primary" },
+    { "id": "skinning", "name": "Skinning", "kind": "primary" },
+    { "id": "tailoring", "name": "Tailoring", "kind": "primary" },
+    { "id": "cooking", "name": "Cooking", "kind": "secondary" },
+    { "id": "firstaid", "name": "First Aid", "kind": "secondary" },
+    { "id": "fishing", "name": "Fishing", "kind": "secondary" }
+  ],
+  "members": [
+    {
+      "name": "Brammar Ironvein",
+      "class": "Warrior",
+      "crafts": [
+        {
+          "id": "blacksmithing",
+          "skill": 300,
+          "specialization": "Armorsmith",
+          "recipes": ["Lionheart Helm", "Titanic Leggings", "Stronghold Gauntlets", "Invulnerable Mail", "Arcanite Reaper"]
+        },
+        { "id": "mining", "skill": 300, "recipes": ["Rich Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 240, "recipes": ["Grilled Squid", "Tender Wolf Steak"] },
+        { "id": "firstaid", "skill": 300, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 160, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Sable Quickhammer",
+      "class": "Rogue",
+      "crafts": [
+        {
+          "id": "blacksmithing",
+          "skill": 300,
+          "specialization": "Weaponsmith (Swords)",
+          "recipes": ["Arcanite Champion", "Corruption", "Frostguard", "Arcanite Reaper"]
+        },
+        { "id": "mining", "skill": 285, "recipes": ["Rich Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 180, "recipes": ["Sagefish Delight"] },
+        { "id": "firstaid", "skill": 225, "recipes": ["Mageweave Bandage"] },
+        { "id": "fishing", "skill": 90, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Dugna Frostaxe",
+      "class": "Warrior",
+      "crafts": [
+        {
+          "id": "blacksmithing",
+          "skill": 300,
+          "specialization": "Weaponsmith (Axes)",
+          "recipes": ["Nightfall", "Annihilator", "Arcanite Reaper"]
+        },
+        { "id": "mining", "skill": 270, "recipes": ["Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 120, "recipes": [] },
+        { "id": "firstaid", "skill": 260, "recipes": ["Runecloth Bandage"] },
+        { "id": "fishing", "skill": 40, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Hrothgar Ashfall",
+      "class": "Paladin",
+      "crafts": [
+        {
+          "id": "blacksmithing",
+          "skill": 300,
+          "specialization": "Weaponsmith (Hammers)",
+          "recipes": ["Sulfuron Hammer", "Masterwork Stormhammer", "Hammer of the Titans", "Arcanite Reaper"]
+        },
+        { "id": "mining", "skill": 300, "recipes": ["Rich Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 200, "recipes": ["Sagefish Delight"] },
+        { "id": "firstaid", "skill": 290, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 110, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Veyra Dawnflask",
+      "class": "Paladin",
+      "crafts": [
+        {
+          "id": "alchemy",
+          "skill": 300,
+          "notable": ["Transmute", "Flask"],
+          "recipes": [
+            "Flask of the Titans",
+            "Flask of Distilled Wisdom",
+            "Flask of Supreme Power",
+            "Flask of Chromatic Resistance",
+            "Transmute: Arcanite",
+            "Elixir of the Mongoose",
+            "Major Mana Potion",
+            "Greater Fire Protection Potion"
+          ]
+        },
+        { "id": "herbalism", "skill": 300, "recipes": ["Black Lotus", "Icecap", "Plaguebloom", "Mountain Silversage", "Dreamfoil"] },
+        { "id": "cooking", "skill": 300, "recipes": ["Dirge's Kickin' Chimaerok Chops", "Smoked Desert Dumplings", "Nightfin Soup"] },
+        { "id": "firstaid", "skill": 290, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 300, "recipes": ["Stonescale Eel", "Nightfin Snapper"] }
+      ]
+    },
+    {
+      "name": "Liriel Moonpetal",
+      "class": "Priest",
+      "crafts": [
+        {
+          "id": "alchemy",
+          "skill": 285,
+          "notable": ["Transmute"],
+          "recipes": ["Transmute: Arcanite", "Elixir of the Mongoose", "Greater Frost Protection Potion", "Greater Mana Potion"]
+        },
+        { "id": "herbalism", "skill": 270, "recipes": ["Dreamfoil", "Gromsblood"] },
+        { "id": "cooking", "skill": 210, "recipes": ["Sagefish Delight"] },
+        { "id": "firstaid", "skill": 300, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 130, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Kaelith Frostneedle",
+      "class": "Mage",
+      "crafts": [
+        {
+          "id": "alchemy",
+          "skill": 300,
+          "notable": ["Flask"],
+          "recipes": [
+            "Flask of the Titans",
+            "Flask of Distilled Wisdom",
+            "Flask of Supreme Power",
+            "Flask of Petrification",
+            "Major Mana Potion",
+            "Greater Arcane Elixir",
+            "Elixir of the Mongoose",
+            "Greater Nature Protection Potion"
+          ]
+        },
+        { "id": "herbalism", "skill": 290, "recipes": ["Icecap", "Plaguebloom", "Mountain Silversage", "Dreamfoil"] },
+        { "id": "cooking", "skill": 160, "recipes": [] },
+        { "id": "firstaid", "skill": 225, "recipes": ["Mageweave Bandage"] },
+        { "id": "fishing", "skill": 75, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Fenn Wildleaf",
+      "class": "Druid",
+      "crafts": [
+        { "id": "alchemy", "skill": 150, "recipes": ["Healing Potion", "Swiftness Potion"] },
+        { "id": "herbalism", "skill": 300, "recipes": ["Black Lotus", "Icecap", "Plaguebloom", "Dreamfoil"] },
+        { "id": "cooking", "skill": 80, "recipes": [] },
+        { "id": "firstaid", "skill": 150, "recipes": [] },
+        { "id": "fishing", "skill": 300, "recipes": ["Stonescale Eel", "Nightfin Snapper"] }
+      ]
+    },
+    {
+      "name": "Quill Nightweave",
+      "class": "Priest",
+      "crafts": [
+        {
+          "id": "tailoring",
+          "skill": 300,
+          "recipes": ["Truefaith Vestments", "Robe of the Archmage", "Bloodvine Vest", "Bloodvine Leggings", "Bloodvine Boots", "Mooncloth Bag"]
+        },
+        {
+          "id": "enchanting",
+          "skill": 300,
+          "recipes": [
+            "Enchant Weapon - Healing Power",
+            "Enchant Weapon - Crusader",
+            "Enchant Chest - Greater Stats",
+            "Enchant Bracer - Healing Power",
+            "Enchant Boots - Minor Speed"
+          ]
+        },
+        { "id": "cooking", "skill": 175, "recipes": ["Sagefish Delight"] },
+        { "id": "firstaid", "skill": 300, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 50, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Emberlace",
+      "class": "Mage",
+      "crafts": [
+        {
+          "id": "tailoring",
+          "skill": 300,
+          "recipes": ["Robe of the Void", "Flarecore Robe", "Flarecore Leggings", "Flarecore Gloves", "Bloodvine Vest", "Mooncloth Robe"]
+        },
+        {
+          "id": "enchanting",
+          "skill": 225,
+          "recipes": ["Enchant Boots - Minor Speed", "Enchant Gloves - Agility", "Enchant Bracer - Greater Strength"]
+        },
+        { "id": "cooking", "skill": 90, "recipes": [] },
+        { "id": "firstaid", "skill": 180, "recipes": [] },
+        { "id": "fishing", "skill": 20, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Sylwen Brightthread",
+      "class": "Mage",
+      "crafts": [
+        {
+          "id": "enchanting",
+          "skill": 300,
+          "recipes": [
+            "Enchant Weapon - Spell Power",
+            "Enchant Weapon - Crusader",
+            "Enchant Weapon - Agility",
+            "Enchant Weapon - Strength",
+            "Enchant Chest - Greater Stats",
+            "Enchant Cloak - Subtlety",
+            "Enchant Boots - Minor Speed",
+            "Enchant Gloves - Riding Skill"
+          ]
+        },
+        { "id": "tailoring", "skill": 165, "recipes": ["Earthen Vest", "Robes of Arcana"] },
+        { "id": "cooking", "skill": 45, "recipes": [] },
+        { "id": "firstaid", "skill": 260, "recipes": ["Runecloth Bandage"] }
+      ]
+    },
+    {
+      "name": "Nettle Hexloom",
+      "class": "Warlock",
+      "crafts": [
+        {
+          "id": "tailoring",
+          "skill": 300,
+          "recipes": ["Robe of the Void", "Bloodvine Vest", "Bloodvine Leggings", "Bloodvine Boots", "Felcloth Hood", "Mooncloth Bag"]
+        },
+        { "id": "skinning", "skill": 260, "recipes": ["Rugged Leather"] },
+        { "id": "cooking", "skill": 60, "recipes": [] },
+        { "id": "firstaid", "skill": 150, "recipes": [] },
+        { "id": "fishing", "skill": 100, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Gnimble Copperwhistle",
+      "class": "Rogue",
+      "crafts": [
+        {
+          "id": "engineering",
+          "skill": 300,
+          "specialization": "Gnomish Engineering",
+          "recipes": [
+            "Gnomish Battle Chicken",
+            "Gnomish Death Ray",
+            "Ultrasafe Transporter: Gadgetzan",
+            "Gnomish Mind Control Cap",
+            "Field Repair Bot 74A",
+            "Arcane Bomb",
+            "Dense Dynamite"
+          ]
+        },
+        { "id": "mining", "skill": 300, "recipes": ["Rich Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 300, "recipes": ["Dirge's Kickin' Chimaerok Chops", "Grilled Squid", "Runn Tum Tuber Surprise"] },
+        { "id": "firstaid", "skill": 200, "recipes": [] },
+        { "id": "fishing", "skill": 210, "recipes": ["Oily Blackmouth"] }
+      ]
+    },
+    {
+      "name": "Brakka Boomcoil",
+      "class": "Hunter",
+      "crafts": [
+        {
+          "id": "engineering",
+          "skill": 300,
+          "specialization": "Goblin Engineering",
+          "recipes": [
+            "Goblin Sapper Charge",
+            "Goblin Rocket Helmet",
+            "Goblin Jumper Cables XL",
+            "Dimensional Ripper - Everlook",
+            "Field Repair Bot 74A",
+            "Arcane Bomb",
+            "Dense Dynamite"
+          ]
+        },
+        { "id": "mining", "skill": 255, "recipes": ["Thorium", "Dark Iron"] },
+        { "id": "cooking", "skill": 140, "recipes": [] },
+        { "id": "firstaid", "skill": 225, "recipes": ["Mageweave Bandage"] },
+        { "id": "fishing", "skill": 80, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Tindle Gearloose",
+      "class": "Mage",
+      "crafts": [
+        {
+          "id": "engineering",
+          "skill": 215,
+          "recipes": ["Mithril Frag Bomb", "EZ-Thro Dynamite II", "Large Seaforium Charge"]
+        },
+        { "id": "mining", "skill": 200, "recipes": ["Mithril"] },
+        { "id": "cooking", "skill": 70, "recipes": [] },
+        { "id": "firstaid", "skill": 75, "recipes": [] }
+      ]
+    },
+    {
+      "name": "Shaelira Windhide",
+      "class": "Hunter",
+      "crafts": [
+        {
+          "id": "leatherworking",
+          "skill": 300,
+          "specialization": "Dragonscale Leatherworking",
+          "recipes": ["Black Dragonscale Breastplate", "Black Dragonscale Leggings", "Chromatic Gauntlets", "Red Dragonscale Breastplate"]
+        },
+        { "id": "skinning", "skill": 300, "recipes": ["Devilsaur", "Corehound"] },
+        { "id": "cooking", "skill": 230, "recipes": ["Tender Wolf Steak"] },
+        { "id": "firstaid", "skill": 240, "recipes": ["Heavy Mageweave Bandage"] },
+        { "id": "fishing", "skill": 190, "recipes": ["Oily Blackmouth"] }
+      ]
+    },
+    {
+      "name": "Mossbark",
+      "class": "Druid",
+      "crafts": [
+        {
+          "id": "leatherworking",
+          "skill": 300,
+          "specialization": "Tribal Leatherworking",
+          "recipes": ["Devilsaur Gauntlets", "Devilsaur Leggings", "Corehound Boots", "Hide of the Wild"]
+        },
+        { "id": "skinning", "skill": 300, "recipes": ["Devilsaur", "Corehound"] },
+        { "id": "cooking", "skill": 300, "recipes": ["Nightfin Soup", "Sagefish Delight", "Grilled Squid", "Smoked Desert Dumplings"] },
+        { "id": "firstaid", "skill": 290, "recipes": ["Heavy Runecloth Bandage", "Runecloth Bandage"] },
+        { "id": "fishing", "skill": 275, "recipes": ["Stonescale Eel"] }
+      ]
+    },
+    {
+      "name": "Cinderpelt",
+      "class": "Shaman",
+      "crafts": [
+        {
+          "id": "leatherworking",
+          "skill": 300,
+          "specialization": "Elemental Leatherworking",
+          "recipes": ["Molten Helm", "Stormshroud Armor", "Volcanic Breastplate"]
+        },
+        { "id": "skinning", "skill": 250, "recipes": ["Rugged Leather"] },
+        { "id": "cooking", "skill": 200, "recipes": ["Sagefish Delight"] },
+        { "id": "firstaid", "skill": 225, "recipes": ["Mageweave Bandage"] },
+        { "id": "fishing", "skill": 150, "recipes": ["Oily Blackmouth"] }
+      ]
+    }
+  ]
+}

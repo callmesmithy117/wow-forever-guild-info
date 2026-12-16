@@ -61,12 +61,17 @@ function storeBanner(title) {
   }
 }
 
+const PAGE_LABEL = {
+  signup: "Sign Up",
+  professions: "Professions",
+};
+
 function applyBanner(title) {
   const text = title && title.trim() ? title.trim() : DEFAULT_BANNER;
   const heading = document.getElementById("banner-title");
   if (heading) heading.textContent = text;
-  const signup = document.documentElement.dataset.bannerPage === "signup";
-  document.title = signup ? `Sign Up — ${text}` : text;
+  const label = PAGE_LABEL[document.documentElement.dataset.bannerPage];
+  document.title = label ? `${label} — ${text}` : text;
 }
 
 async function loadBanner() {
