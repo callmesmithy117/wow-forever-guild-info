@@ -1,0 +1,17 @@
+{
+  "name": "armory-sync",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pull WoW: Forever character profiles from the Battle.net API into local JSON. Not part of the roster site.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "armory-sync": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  }
+}

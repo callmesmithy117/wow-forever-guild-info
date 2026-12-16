@@ -1,0 +1,36 @@
+# DISABLED EXAMPLE.
+#
+# GitHub will not run this file. Workflows only run from .github/workflows/
+# in the repository root, and this copy lives under tools/armory-sync/examples
+# on purpose.
+#
+# Do not enable it without maintainer approval. Enabling means all of:
+#   1. A maintainer agrees the guild data may be pulled on GitHub's runners.
+#   2. BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET are stored as Actions
+#      secrets, not in the workflow file.
+#   3. The file is copied to .github/workflows/ and `if: false` is removed.
+#
+# There is no schedule here. A schedule would hit Blizzard on its own and
+# needs the same approval. Output data is local guild information; do not
+# commit it from a workflow unless that is an explicit decision.
+
+name: armory-sync (disabled example)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull Forever characters
+        working-directory: tools/armory-sync
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: node src/cli.js --guild "Your Guild Name" --region us --out data
